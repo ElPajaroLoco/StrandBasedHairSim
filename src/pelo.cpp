@@ -1,7 +1,7 @@
 #include "pelo.h"
 #include "glm/matrix.hpp"
 
-Mat3 transponerDosVectores(Vec3 a) {
+Mat3 transponerDosVectores(const Vec3 &a) {
     Mat3 res;
 
     res[0][0] = a[0] * a[0];
@@ -40,6 +40,7 @@ Mat3 inversaMat3(const Mat3& m) {
     return inv;
 }
 
+//Sobrcarga de operadores para multiplicar una matriz por un escalar
 Mat3 operator*(const Mat3 &mat, const float &a) {
     Mat3 res;
     for (int i = 0; i < 9; ++i) {
@@ -48,17 +49,16 @@ Mat3 operator*(const Mat3 &mat, const float &a) {
     return res;
 }
 
-
 void simulacion(std::vector<t_mechon> &mechon) {
 
 }
 
 void strandDynamicsIntegration(float dt, t_mechon mechon) {
-    Vec3 f; //No sabemos que es esto Es la suma de las fuerzas
+    Vec3 f; //No sabemos que es esto. Es la suma de las fuerzas
 
     auto& A = mechon.A;
 
-    mechon.A.limpiar();
+    A.limpiar();
 
     for (int i = 0; i < mechon.particulas.size(); ++i) {
         A(i,i) = (1.0f + dt * mechon.particulas[i].nu * AMORTIGUAMIENTO_AIRE) * matrixIdentidad();
@@ -69,12 +69,12 @@ void strandDynamicsIntegration(float dt, t_mechon mechon) {
     }
 
     for (int i = 0; i < mechon.muelles.size(); ++i) {
-        const int &idxI = mechon.muelles[i].idxI;
-        const int &idxF = mechon.muelles[i].idxF;
+        int idxI = mechon.muelles[i].idxI;
+        int idxF = mechon.muelles[i].idxF;
 
         Vec3 r = mechon.particulas[idxF].X - mechon.particulas[idxI].X;
 
-        const float &d = std::sqrt(r[0]*r[0] + r[1]*r[1] + r[2]*r[2]);
+        float d = std::sqrt(r[0]*r[0] + r[1]*r[1] + r[2]*r[2]);
         if (d < 1e-6f) continue;
 
         r /= d;
@@ -84,7 +84,7 @@ void strandDynamicsIntegration(float dt, t_mechon mechon) {
         mechon.b[idxI] += dt * mechon.particulas[idxI].nu * S;
         mechon.b[idxF] -= dt * mechon.particulas[idxF].nu * S;
 
-        Mat3 D = transponerDosVectores(r);
+        Mat3 D = transponerDosVectores(r); //Uso de & para forzar a usar punteros y no copiar la matriz entera
 
         Mat3 k = dt*dt*mechon.muelles[i].K * D;
 
@@ -94,18 +94,14 @@ void strandDynamicsIntegration(float dt, t_mechon mechon) {
             continue;
         }
 
-
-
         Mat3 kI = k * mechon.particulas[idxI].nu;
         A(idxI, idxI) += kI;
         A(idxI, idxF) -= kI;
-
 
         Mat3 kF = k * mechon.particulas[idxF].nu;
         A(idxF, idxF) += kF;
         A(idxF, idxI) -= kF;
     }
-
 
     int m = static_cast<int>(mechon.particulas.size());
     std::vector<Vec3> v(m);

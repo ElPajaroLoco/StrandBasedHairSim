@@ -26,8 +26,8 @@ struct MatrizHeptadiagonal {
         filas.resize(m);
     }
 
-    int size() const {
-        return static_cast<int>(filas.size());
+    int size() const { //Const indica que no modifica nada de la estructura, evita modificaciones accidentales
+        return static_cast<int>(filas.size()); //Static cast hace el casteo en compilación
     }
 
     void limpiar() {
@@ -36,10 +36,10 @@ struct MatrizHeptadiagonal {
         }
     }
 
-    // Acceso directo A(fila, col)
+    // Acceso directo A(fila, col) Usado para reordenar la matriz y aprovechar las matrices de 0
     Mat3& operator()(int fila, int col) {
         int offset = col - fila;
-        assert(fila >= 0 && fila < size());
+        assert(fila >= 0 && fila < size()); //assert solo se activa en debug, asi evitamos comapraciones en ejecucion
         assert(offset >= -3 && offset <= 3);
         return filas[fila][3 + offset];
     }
@@ -69,7 +69,7 @@ struct t_particula {
     bool virt;
 };
 
-
+//Para borrar
 struct t_matriz7 {
     //Para cada particula guarda 7 bloques desde el -3 al +3
     std::array<Mat3, 7> bloques;
@@ -93,22 +93,21 @@ struct t_mechon {
     std::vector<t_particula> particulas;
     //Lista de muelles
     std::vector<t_muelle> muelles;
-
+    //Vector b
     std::vector<Vec3> b;
-
+    //Matriz heptadiagonal (A en el papaer)
     MatrizHeptadiagonal A;
 };
 
 #define AMORTIGUAMIENTO_AIRE 10
 
-
 void simulacion(std::vector<t_mechon> &mechon);
 
-constexpr Mat3 matrixIdentidad() {
+constexpr Mat3 matrixIdentidad() { //Constexpr evalúa una funcion o expresion en tiempo de compilación y la calcula al compilar (A veces hace milagros)
     return Mat3(1,0,0,0,1,0,0,0,1);
 }
 
-Mat3 transponerDosVectores(Vec3 a);
+Mat3 transponerDosVectores(const Vec3 &a);
 
 void strandDynamicsIntegration(float dt, t_mechon mechon);
 

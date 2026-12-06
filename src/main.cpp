@@ -76,8 +76,9 @@ struct HairSystem {
             mechon.particulas.resize(N);
             mechon.muelles.clear();
             mechon.b.assign(N, Vec3(0.0f));
-            mechon.matriz7.bloques.resize(N);
-            mechon.matriz7.b.assign(N, Vec3(0.0f));
+            mechon.A.resize(N)
+
+            //mechon.matriz7.b.assign(N, Vec3(0.0f));
 
             float uDist = (idxM + 0.5f) / static_cast<float>(config.numMechones);
             float phi = std::acos(1.0f - 0.65f * uDist);
