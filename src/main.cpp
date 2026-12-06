@@ -76,7 +76,7 @@ struct HairSystem {
             mechon.particulas.resize(N);
             mechon.muelles.clear();
             mechon.b.assign(N, Vec3(0.0f));
-            mechon.A.resize(N)
+            mechon.A.resize(N);
 
             //mechon.matriz7.b.assign(N, Vec3(0.0f));
 
