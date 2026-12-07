@@ -30,7 +30,10 @@ add_library(glad STATIC external/glad/src/glad.c)
 target_include_directories(glad PUBLIC external/glad/include)
 
 # 4. Ejecutable principal
-add_executable(${PROJECT_NAME} src/main.cpp)
+add_executable(${PROJECT_NAME}
+    src/main.cpp
+    src/pelo.cpp
+)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
     glfw

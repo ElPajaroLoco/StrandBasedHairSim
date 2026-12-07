@@ -162,7 +162,7 @@ struct HairSystem {
         (void)time;
 
         // Llama directamente a tu funcion declarada en pelo.h
-        simulacion(mechones);
+        simulacion(mechones, config.numMechones, config.particulasPorMechon, dt);
     }
 };
 

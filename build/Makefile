@@ -286,6 +286,30 @@ src/main.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\HairSimVisualizer.dir\build.make CMakeFiles/HairSimVisualizer.dir/src/main.cpp.s
 .PHONY : src/main.cpp.s
 
+src/pelo.obj: src/pelo.cpp.obj
+.PHONY : src/pelo.obj
+
+# target to build an object file
+src/pelo.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\HairSimVisualizer.dir\build.make CMakeFiles/HairSimVisualizer.dir/src/pelo.cpp.obj
+.PHONY : src/pelo.cpp.obj
+
+src/pelo.i: src/pelo.cpp.i
+.PHONY : src/pelo.i
+
+# target to preprocess a source file
+src/pelo.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\HairSimVisualizer.dir\build.make CMakeFiles/HairSimVisualizer.dir/src/pelo.cpp.i
+.PHONY : src/pelo.cpp.i
+
+src/pelo.s: src/pelo.cpp.s
+.PHONY : src/pelo.s
+
+# target to generate assembly for a file
+src/pelo.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\HairSimVisualizer.dir\build.make CMakeFiles/HairSimVisualizer.dir/src/pelo.cpp.s
+.PHONY : src/pelo.cpp.s
+
 # Help Target
 help:
 	@echo The following are some of the valid targets for this Makefile:
@@ -310,6 +334,9 @@ help:
 	@echo ... src/main.obj
 	@echo ... src/main.i
 	@echo ... src/main.s
+	@echo ... src/pelo.obj
+	@echo ... src/pelo.i
+	@echo ... src/pelo.s
 .PHONY : help
 
 

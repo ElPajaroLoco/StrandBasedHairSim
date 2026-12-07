@@ -15,6 +15,10 @@
 //Offet para la particula virtual
 #define Doffset 12
 
+#define AMORTIGUAMIENTO_AIRE 0.5f
+
+#define EOFFSET 0.005f
+
 using Vec3 = glm::vec3;
 using Mat3 = glm::mat3;
 using Mat4 = glm::mat4;
@@ -97,11 +101,21 @@ struct t_mechon {
     std::vector<Vec3> b;
     //Matriz heptadiagonal (A en el papaer)
     MatrizHeptadiagonal A;
+
+
+
+    std::vector<Vec3> getPositions() {
+        std::vector<Vec3> sol(m);
+
+        for (int i = 0; i < m; ++i) {
+            sol[i] = particulas[i].X;
+        }
+        return sol;
+    }
 };
 
-#define AMORTIGUAMIENTO_AIRE 10
 
-void simulacion(std::vector<t_mechon> &mechon);
+void simulacion(std::vector<t_mechon> &mechon, const int &numMechones, const int &particulasPorMechon, const float &dt);
 
 constexpr Mat3 matrixIdentidad() { //Constexpr evalúa una funcion o expresion en tiempo de compilación y la calcula al compilar (A veces hace milagros)
     return Mat3(1,0,0,0,1,0,0,0,1);
@@ -109,6 +123,14 @@ constexpr Mat3 matrixIdentidad() { //Constexpr evalúa una funcion o expresion e
 
 Mat3 transponerDosVectores(const Vec3 &a);
 
-void strandDynamicsIntegration(float dt, t_mechon mechon);
+void paso10(t_mechon &mechon, const float &dt);
+
+void paso12(t_mechon &mechon, const float &d);
+
+float W(const float &r, const float &h);
+
+Vec3 gradientW(const Vec3 &r, const float &h);
+
+void strandDynamicsIntegration(const float &dt, t_mechon &mechon);
 
 #endif

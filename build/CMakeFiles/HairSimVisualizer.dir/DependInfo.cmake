@@ -9,6 +9,7 @@ set(CMAKE_DEPENDS_LANGUAGES
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "C:/HairSim/src/main.cpp" "CMakeFiles/HairSimVisualizer.dir/src/main.cpp.obj" "gcc" "CMakeFiles/HairSimVisualizer.dir/src/main.cpp.obj.d"
+  "C:/HairSim/src/pelo.cpp" "CMakeFiles/HairSimVisualizer.dir/src/pelo.cpp.obj" "gcc" "CMakeFiles/HairSimVisualizer.dir/src/pelo.cpp.obj.d"
   )
 
 # Targets to which this target links which contain Fortran sources.
