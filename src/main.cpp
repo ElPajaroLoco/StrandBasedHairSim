@@ -1,5 +1,6 @@
 #include "pelo.h"
 #include <string>
+#include <iostream>
 
 struct t_viento {
     bool activo = false;

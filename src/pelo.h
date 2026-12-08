@@ -1,22 +1,16 @@
 #ifndef PELO_H
 #define PELO_H
 
-#include <algorithm>
 #include <array>
 #include <cmath>
 #include <vector>
-#include <iostream>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
-#include <vector>
 #include <cstdint>
 #include <cstddef>
-
-//Offet para la particula virtual
-#define Doffset 12
 
 #define AMORTIGUAMIENTO_AIRE 0.5f
 
@@ -59,6 +53,16 @@ struct MatrizHeptadiagonal {
     }
 };
 
+constexpr Mat3 matrixIdentidad() { //Constexpr evalúa una funcion o expresion en tiempo de compilación y la calcula al compilar (A veces hace milagros)
+    return Mat3(1,0,0,0,1,0,0,0,1);
+}
+
+//Sobrcarga de operadores para multiplicar una matriz por un escalar
+Mat3 operator*(const Mat3 &mat, const float &a);
+
+Mat3 transponerDosVectores(const Vec3 &a);
+
+//Estructura de una partícula
 struct t_particula {
     //Posicion de la particula
     Vec3 X;
@@ -78,14 +82,7 @@ struct t_particula {
     float lambda;
 };
 
-//Para borrar
-struct t_matriz7 {
-    //Para cada particula guarda 7 bloques desde el -3 al +3
-    std::array<Mat3, 7> bloques;
-    //Vector b del sistema A * v = b
-    std::vector<Vec3> b;
-};
-
+//Estructura de un muelle
 struct t_muelle {
     //indices inicial y final
     int idxI, idxF;
@@ -95,6 +92,7 @@ struct t_muelle {
     float K;
 };
 
+//Estructura de un mechón (pelo)
 struct t_mechon {
     //num_particulas
     int m;
@@ -128,6 +126,7 @@ struct ParticleRef {
     int localIdx;  // Índice de la partícula dentro del mechón
 };
 
+//Hash map de proximidad espacial
 class GlobalSpatialHash {
 public:
     // Se inicializa una sola vez pasando todos los mechones
@@ -182,14 +181,10 @@ private:
     }
 };
 
-
+//Simulación principal del pelo
 void simulacion(std::vector<t_mechon> &mechon, const int &numMechones, const int &particulasPorMechon, const float &dt, GlobalSpatialHash &grid);
 
-constexpr Mat3 matrixIdentidad() { //Constexpr evalúa una funcion o expresion en tiempo de compilación y la calcula al compilar (A veces hace milagros)
-    return Mat3(1,0,0,0,1,0,0,0,1);
-}
-
-Mat3 transponerDosVectores(const Vec3 &a);
+void strandDynamicsIntegration(const float &dt, t_mechon &mechon);
 
 void paso10(t_mechon &mechon, const float &dt);
 
@@ -200,7 +195,5 @@ void paso13(std::vector<t_mechon> &mechon, const std::vector<std::vector<int>> &
 float W(const float &r, const float &h);
 
 Vec3 gradientW(const Vec3 &r, const float &h);
-
-void strandDynamicsIntegration(const float &dt, t_mechon &mechon);
 
 #endif

@@ -1,10 +1,4 @@
 #include "pelo.h"
-#include "glm/ext/scalar_constants.hpp"
-#include "glm/matrix.hpp"
-#include <cmath>
-#include <cstdlib>
-#include <vector>
-
 
 Mat3 transponerDosVectores(const Vec3 &a) {
     Mat3 res;
@@ -20,6 +14,14 @@ Mat3 transponerDosVectores(const Vec3 &a) {
     res[2][2] = a[2] * a[2];
 
    return res;
+}
+
+Mat3 operator*(const Mat3 &mat, const float &a) {
+    Mat3 res;
+    for (int i = 0; i < 9; ++i) {
+        res[i] = mat[i] * a;
+    }
+    return res;
 }
 
 Mat3 inversaMat3(const Mat3& m) {
@@ -43,15 +45,6 @@ Mat3 inversaMat3(const Mat3& m) {
     inv[2][1] = -(m[0][0] * m[2][1] - m[2][0] * m[0][1]) * invDet;
     inv[2][2] =  (m[0][0] * m[1][1] - m[1][0] * m[0][1]) * invDet;
     return inv;
-}
-
-//Sobrcarga de operadores para multiplicar una matriz por un escalar
-Mat3 operator*(const Mat3 &mat, const float &a) {
-    Mat3 res;
-    for (int i = 0; i < 9; ++i) {
-        res[i] = mat[i] * a;
-    }
-    return res;
 }
 
 void simulacion(std::vector<t_mechon> &mechon, const int &numMechones, const int &particulasPorMechon, const float &dt, GlobalSpatialHash &grid) {
