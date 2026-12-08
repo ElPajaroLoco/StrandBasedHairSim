@@ -1,5 +1,8 @@
 #include "pelo.h"
+#include "glm/geometric.hpp"
 #include <algorithm>
+#include <utility>
+#include <vector>
 
 Mat3 transponerDosVectores(const Vec3 &a) {
     Mat3 res;
@@ -17,13 +20,14 @@ Mat3 transponerDosVectores(const Vec3 &a) {
    return res;
 }
 
+/*
 Mat3 operator*(const Mat3 &mat, const float &a) {
     Mat3 res;
     for (int i = 0; i < 9; ++i) {
         res[i] = mat[i] * a;
     }
     return res;
-}
+    }*/
 
 Mat3 inversaMat3(const Mat3& m) {
     float det =
@@ -98,6 +102,8 @@ void simulacion(std::vector<t_mechon> &mechon, const int &numMechones, const int
 
     // Paso 13: Viscosidad XSPH
     paso13(mechon, neighbors, grid);
+
+
 }
 
 void paso13(std::vector<t_mechon> &mechon, const std::vector<std::vector<int>> &neighbors, GlobalSpatialHash &grid) {
@@ -136,7 +142,6 @@ void paso13(std::vector<t_mechon> &mechon, const std::vector<std::vector<int>> &
         }
     }
 }
-
 
 void paso12(std::vector<t_mechon> &mechon, const float &d, GlobalSpatialHash &grid,
             const std::vector<std::vector<int>> &neighbors, const float &dt) {
@@ -214,6 +219,142 @@ void paso12(std::vector<t_mechon> &mechon, const float &d, GlobalSpatialHash &gr
             paso10(mechon[i], dt);
         }
     }
+}
+
+/*
+void paso14(std::vector<t_mechon> &mechon, GlobalSpatialHash &grid) {
+
+    std::vector<int> buffer(mechon.size())
+
+    for (int Sa = 0; Sa < mechon.size()-1; ++Sa) {
+        for (int i = 0; i < mechon[Sa].particulas.size() - 2; ++i) {
+
+        }
+    }
+    }*/
+
+void paso14_19(std::vector<t_mechon> &mechon, const std::vector<t_colisionador> &colisionadores, const float &dt) {
+    const float r0 = 0.005f;
+    const int iterColision = 3;
+
+    // Guardar posiciones previas para actualizar velocidades al final
+    std::vector<std::vector<Vec3>> xAntesCol(mechon.size());
+    for (size_t s = 0; s < mechon.size(); ++s) {
+        xAntesCol[s] = mechon[s].getPositions();
+    }
+
+    for (int iter = 0; iter < iterColision; ++iter) {
+        for (const auto& col : colisionadores) {
+            if (!col.activo) continue;
+            float radioSeguro = col.radio + r0;
+
+            for (size_t s = 0; s < mechon.size(); ++s) {
+                auto& parts = mechon[s].particulas;
+
+                // Pasos 14-16: Colisión partícula - esfera + fricción
+                for (size_t i = 0; i < parts.size(); ++i) {
+                    if (parts[i].nu == 0.0f) continue;
+
+                    Vec3 diff = parts[i].X - col.centro;
+                    float dist = glm::length(diff);
+
+                    if (dist < radioSeguro) {
+                        Vec3 n = (dist > 1e-6f) ? (diff / dist) : Vec3(0.0f, 1.0f, 0.0f);
+                        Vec3 xProy = col.centro + n * radioSeguro;
+                        Vec3 corr = xProy - parts[i].X;
+
+                        // Fricción tangencial relativa al desplazamiento del colisionador
+                        Vec3 despRel = (parts[i].X + corr - xAntesCol[s][i]) - (col.velocidad * dt);
+                        Vec3 despTan = despRel - glm::dot(despRel, n) * n;
+                        float pen = radioSeguro - dist;
+                        float factorFric = std::min(1.0f, col.friccion * pen / (glm::length(despTan) + 1e-6f));
+
+                        parts[i].X += corr - factorFric * despTan;
+                    }
+                }
+
+                // Pasos 17-19: Colisión segmento - esfera (evita que la esfera se cuele entre dos nodos)
+                for (size_t i = 0; i < parts.size() - 1; ++i) {
+                    float w0 = parts[i].nu;
+                    float w1 = parts[i + 1].nu;
+                    if (w0 + w1 == 0.0f) continue;
+
+                    Vec3 seg = parts[i + 1].X - parts[i].X;
+                    float segLenSq = glm::dot(seg, seg);
+                    if (segLenSq < 1e-10f) continue;
+
+                    float t = glm::clamp(glm::dot(col.centro - parts[i].X, seg) / segLenSq, 0.0f, 1.0f);
+                    Vec3 puntoCercano = parts[i].X + t * seg;
+
+                    Vec3 diff = puntoCercano - col.centro;
+                    float dist = glm::length(diff);
+
+                    if (dist < radioSeguro) {
+                        Vec3 n = (dist > 1e-6f) ? (diff / dist) : Vec3(0.0f, 1.0f, 0.0f);
+                        float pen = radioSeguro - dist;
+
+                        float b0 = 1.0f - t;
+                        float b1 = t;
+                        float denom = w0 * b0 * b0 + w1 * b1 * b1;
+                        if (denom < 1e-8f) continue;
+
+                        Vec3 deltaP = (pen / denom) * n;
+                        parts[i].X     += (w0 * b0) * deltaP;
+                        parts[i + 1].X += (w1 * b1) * deltaP;
+                    }
+                }
+            }
+        }
+    }
+
+    // Actualizar velocidades con la corrección de colisión y restaurar inextensibilidad
+    for (size_t s = 0; s < mechon.size(); ++s) {
+        for (size_t i = 0; i < mechon[s].particulas.size(); ++i) {
+            if (mechon[s].particulas[i].nu > 0.0f) {
+                mechon[s].particulas[i].V += (mechon[s].particulas[i].X - xAntesCol[s][i]) / dt;
+            }
+        }
+        paso10(mechon[s], dt);
+    }
+}
+
+aux14 distanciaSegmento(const Vec3 &x1, const Vec3 &x2, const Vec3 &x3, const Vec3 &x4) {
+    Vec3 d1 = x2 - x1;
+    Vec3 d2 = x4 - x3;
+    Vec3 r = x1 - x3;
+
+    float a = glm::dot(d1, d1);
+    float b = glm::dot(d1, d2);
+    float c = glm::dot(d1, r);
+    float e = glm::dot(d2, d2);
+    float f = glm::dot(d1, r);
+
+    float denom = a * e - b * b;
+
+    float s;
+
+    if (denom > 1e-12f) s = (float)std::clamp((b * f - c * e) / denom, 0.0f, 1.0f);
+    else s = 0;
+
+    float tnom = b * s + f;
+    float t;
+
+    if (tnom < 1e-12f) {
+        t = 0;
+        s = (float)std::clamp(-c/a, 0.0f, 1.0f);
+    }
+    else if (tnom > e){
+        t = 1;
+        s = (float)std::clamp((b-c)/a, 0.0f, 1.0f);
+    }
+    else t = tnom / e;
+
+    Vec3 Ca = x1 + s * d1;
+    Vec3 Cb = x3 + t * d2;
+    Vec3 n = Ca - Cb;
+    float d = glm::length(n);
+
+    return aux14{s,t,d,n};
 }
 
 Vec3 gradientW(const Vec3 &r, const float &h) {

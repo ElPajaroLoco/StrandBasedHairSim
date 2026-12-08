@@ -1,6 +1,7 @@
 #ifndef PELO_H
 #define PELO_H
 
+#include "glm/ext/matrix_transform.hpp"
 #include <array>
 #include <cmath>
 #include <vector>
@@ -14,7 +15,7 @@
 #include <cassert>
 
 #define AMORTIGUAMIENTO_AIRE 0.5f
-
+#define MAX_COLS 16
 #define EOFFSET 0.005f
 
 using Vec3 = glm::vec3;
@@ -58,8 +59,28 @@ constexpr Mat3 matrixIdentidad() { //Constexpr evalúa una funcion o expresion e
     return Mat3(1,0,0,0,1,0,0,0,1);
 }
 
+struct aux14 {
+    float s, t, d;
+    Vec3 n;
+};
+
+struct t_parejaColision {
+    int sB;
+    int j;
+};
+
+using CollisionBuffer = std::vector<std::vector<std::vector<t_parejaColision>>>;
+
+struct t_colisionador {
+    bool activo = true;
+    Vec3 centro = Vec3(0.0f);
+    Vec3 velocidad = Vec3(0.0f);
+    float radio = 0.1f;
+    float friccion = 0.35f;
+};
+
 //Sobrcarga de operadores para multiplicar una matriz por un escalar
-Mat3 operator*(const Mat3 &mat, const float &a);
+//Mat3 operator*(const Mat3 &mat, const float &a);
 
 Mat3 transponerDosVectores(const Vec3 &a);
 
@@ -183,7 +204,20 @@ private:
 };
 
 //Simulación principal del pelo
-void simulacion(std::vector<t_mechon> &mechon, const int &numMechones, const int &particulasPorMechon, const float &dt, GlobalSpatialHash &grid, const Vec3 &fuerzaViento);
+void simulacion(std::vector<t_mechon> &mechon,
+                const int &numMechones,
+                const int &particulasPorMechon,
+                const float &dt,
+                GlobalSpatialHash &grid,
+                const Vec3 &fuerzaViento,
+                const std::vector<t_colisionador> &colisionadores,
+                CollisionBuffer &buffer);
+
+void paso14_19(std::vector<t_mechon> &mechon,
+               GlobalSpatialHash &grid,
+               const std::vector<t_colisionador> &colisionadores,
+               CollisionBuffer &buffer,
+               const float &dt);
 
 void strandDynamicsIntegration(const float &dt, t_mechon &mechon, const Vec3 &fuerzaViento);
 
@@ -196,5 +230,7 @@ void paso13(std::vector<t_mechon> &mechon, const std::vector<std::vector<int>> &
 float W(const float &r, const float &h);
 
 Vec3 gradientW(const Vec3 &r, const float &h);
+
+aux14 distanciaSegmento(const Vec3 &x1, const Vec3 &x2, const Vec3 &x3, const Vec3 &x4);
 
 #endif
