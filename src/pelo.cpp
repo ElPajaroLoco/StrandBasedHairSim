@@ -168,12 +168,12 @@ void paso12(std::vector<t_mechon> &mechon, const float &d, GlobalSpatialHash &gr
                     Vec3 aux = gradientW(dist, h);
                     sumG += aux;
 
-                    Vec3 aux2 = -std::pow(r0, 3) * aux;
+                    Vec3 aux2 = -(float)std::pow(r0, 3) * aux;
                     sumS += glm::dot(aux2, aux2);
                 }
 
                 float Ci = std::pow(r0, 3) * sumC - 1.0f;
-                Vec3 Gi = std::pow(r0, 3) * sumG;
+                Vec3 Gi = (float)std::pow(r0, 3) * sumG;
                 float Sgrad = glm::dot(Gi, Gi) + sumS;
                 float ep = (Ci < 0.0f) ? 100.0f : 10.0f;
 
@@ -202,7 +202,7 @@ void paso12(std::vector<t_mechon> &mechon, const float &d, GlobalSpatialHash &gr
 
                     sum += (mechon[i].particulas[j].lambda + nodoJ.lambda + Scorr) * gradientW(dist, h);
                 }
-                deltaX[i][j] = std::pow(r0, 3) * sum;
+                deltaX[i][j] = (float)std::pow(r0, 3) * sum;
             }
         }
 
