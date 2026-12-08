@@ -14,7 +14,7 @@
 #include <cstddef>
 #include <cassert>
 
-#define AMORTIGUAMIENTO_AIRE 0.5f
+#define AMORTIGUAMIENTO_AIRE 1.5f
 #define MAX_COLS 16
 #define EOFFSET 0.005f
 #define PARTICLE_RADIUS 0.004f

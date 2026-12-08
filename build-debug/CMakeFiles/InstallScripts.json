@@ -1,0 +1,11 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/HairSim/build-debug/cmake_install.cmake",
+		"C:/HairSim/build-debug/_deps/glfw-build/cmake_install.cmake",
+		"C:/HairSim/build-debug/_deps/glfw-build/src/cmake_install.cmake",
+		"C:/HairSim/build-debug/_deps/glm-build/cmake_install.cmake",
+		"C:/HairSim/build-debug/_deps/glm-build/glm/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

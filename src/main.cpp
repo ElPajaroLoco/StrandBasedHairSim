@@ -24,9 +24,9 @@ struct t_esferaColision {
 
 struct SimConfig {
     int numMechones = 200;
-    int particulasPorMechon = 16;
-    float longitudSegmento = 0.02f;
-    float kEstructural = 500.0f;
+    int particulasPorMechon = 50;  // Más nodos -> melena de ~0.46 m con segmentos cortos
+    float longitudSegmento = 0.015f;
+    int subdivRender = 3;          // Subsegmentos Catmull-Rom entre cada par de partículas reales
 };
 
 struct HairSystem {
@@ -34,8 +34,8 @@ struct HairSystem {
     std::vector<t_mechon> mechones;
 
     // Inicialización (una sola vez al crear la escena)
-    float r0 = 0.005f;          // Radio de partícula (ajusta según tu escala)
-    float h  = 3.0f * r0;       // Radio de soporte del kernel
+    float r0 = PARTICLE_RADIUS;          // Radio de partícula (ajusta según tu escala)
+    float h  = KERNEL_H;       // Radio de soporte del kernel
     float cellSize = 1.5f * h;  // Tamaño de celda del paper
 
     GlobalSpatialHash grid;
@@ -88,6 +88,7 @@ struct HairSystem {
             int N = config.particulasPorMechon;
 
             mechon.muelles.clear();
+            mechon.longitudSegmentoReal = config.longitudSegmento;
 
             float uDist = (idxM + 0.5f) / static_cast<float>(config.numMechones);
             float phi = std::acos(1.0f - 0.65f * uDist);
@@ -99,6 +100,7 @@ struct HairSystem {
                 std::sin(phi) * std::sin(theta)
             ));
 
+            // Nace fuera del radio seguro y sale hacia fuera sin atravesar la esfera
             Vec3 root = cabeza.centro + normal * (cabeza.radio + r0);
             Vec3 down(0.0f, -1.0f, 0.0f);
             Vec3 surfTan = down - glm::dot(down, normal) * normal;
@@ -106,15 +108,12 @@ struct HairSystem {
                 ? glm::normalize(glm::normalize(surfTan) + 0.35f * normal)
                 : normal;
 
-            //Vec3 root = cabeza.centro + normal * cabeza.radio;
-            //Vec3 tangent = glm::normalize(Vec3(normal.x * 0.3f, -1.0f, normal.z * 0.3f));
-
             // 1. Generar partículas reales iniciales
             std::vector<t_particula> reales(N);
             for (int i = 0; i < N; ++i) {
                 reales[i].X = root + tangent * (i * config.longitudSegmento);
                 reales[i].V = Vec3(0.0f);
-                reales[i].nu = (i == 0) ? 0.0f : 10000.0f; // Masa 0.0001 kg -> nu = 10000
+                reales[i].nu = (i == 0) ? 0.0f : 10000.0f;
                 reales[i].virt = false;
             }
 
@@ -129,7 +128,6 @@ struct HairSystem {
                     Vec3 eK  = reales[k + 1].X - reales[k].X;
                     Vec3 eK1 = reales[k + 2].X - reales[k + 1].X;
 
-                    // Si los segmentos consecutivos son colineales, insertamos partícula virtual
                     if (glm::length(glm::cross(eK, eK1)) < 1e-5f) {
                         Vec3 uVec = calcularPerpendicularU(eK);
                         float uLen = glm::length(uVec);
@@ -145,13 +143,26 @@ struct HairSystem {
                 }
             }
 
-            // Actualizar tamaño total (reales + virtuales) y redimensionar b y A
             int M = static_cast<int>(mechon.particulas.size());
             mechon.m = M;
             mechon.b.assign(M, Vec3(0.0f));
             mechon.A.resize(M);
 
-            // Rellenar vectores geométricos e, u y uUnitario de cada partícula
+            // Enlazar partículas reales consecutivas (saltando virtuales)
+            int ultimoReal = -1;
+            for (int i = 0; i < M; ++i) {
+                mechon.particulas[i].prevReal = -1;
+                mechon.particulas[i].sigReal = -1;
+                if (!mechon.particulas[i].virt) {
+                    if (ultimoReal >= 0) {
+                        mechon.particulas[ultimoReal].sigReal = i;
+                        mechon.particulas[i].prevReal = ultimoReal;
+                    }
+                    ultimoReal = i;
+                }
+            }
+
+            // Rellenar vectores geométricos e, u y uUnitario
             for (int i = 0; i < M - 1; ++i) {
                 Vec3 eVec = mechon.particulas[i + 1].X - mechon.particulas[i].X;
                 Vec3 uVec = calcularPerpendicularU(eVec);
@@ -169,7 +180,7 @@ struct HairSystem {
                 mechon.particulas[M - 1].uUnitario = mechon.particulas[M - 2].uUnitario;
             }
 
-            // 3. Conectar los 4 tipos de muelles (Borde, Flexión, Torsión y Altitud) sin duplicados
+            // 3. Conectar muelles de Borde, Flexión y Torsión sin duplicados
             auto agregarMuelle = [&](int idxI, int idxF, float kVal) {
                 if (idxI < 0 || idxF >= M) return;
                 for (auto& m : mechon.muelles) {
@@ -188,49 +199,72 @@ struct HairSystem {
 
             float kBorde   = 20000.0f * 0.0001f; // 2.0f
             float kFlexion = 10000.0f * 0.0001f; // 1.0f
+            float kTorsion = 10000.0f * 0.0001f; // 1.0f
 
-            // Primero los de borde (índices 0 a M-2) para que paso10 los encuentre directamente
             for (int i = 0; i < M - 1; ++i) agregarMuelle(i, i + 1, kBorde);
             for (int i = 0; i < M - 2; ++i) agregarMuelle(i, i + 2, kFlexion);
-            for (int i = 0; i < M - 3; ++i) {
-                agregarMuelle(i, i + 3, kFlexion);     // Torsión
-                agregarMuelle(i, i + 2, kFlexion);     // Altitud 1
-                agregarMuelle(i + 1, i + 3, kFlexion); // Altitud 2
-                agregarMuelle(i, i + 3, kFlexion);     // Altitud 3
-            }
+            for (int i = 0; i < M - 3; ++i) agregarMuelle(i, i + 3, kTorsion);
         }
 
         grid.init(mechones, 1.5f * h);
         syncRenderBuffers();
     }
 
-    // Separa particulas reales (virt == false) y virtuales (virt == true)
-    void syncRenderBuffers() {
-        renderLinePositions.clear();
-        renderLineIndices.clear();
-        renderVirtualPositions.clear();
+    static Vec3 catmullRom(const Vec3& p0, const Vec3& p1, const Vec3& p2, const Vec3& p3, float t) {
+        float t2 = t * t;
+        float t3 = t2 * t;
+        return 0.5f * (
+            (2.0f * p1) +
+            (-p0 + p2) * t +
+            (2.0f * p0 - 5.0f * p1 + 4.0f * p2 - p3) * t2 +
+            (-p0 + 3.0f * p1 - 3.0f * p2 + p3) * t3
+        );
+    }
 
-        for (const auto& mechon : mechones) {
-            bool hasPrevReal = false;
-            unsigned int prevRealIdx = 0;
+    // Separa particulas reales y virtuales, suavizando las hebras con Catmull-Rom
+        void syncRenderBuffers() {
+            renderLinePositions.clear();
+            renderLineIndices.clear();
+            renderVirtualPositions.clear();
 
-            for (const auto& p : mechon.particulas) {
-                if (p.virt) {
-                    renderVirtualPositions.push_back(p.X);
-                } else {
-                    unsigned int currIdx = static_cast<unsigned int>(renderLinePositions.size());
-                    renderLinePositions.push_back(p.X);
+            int subdiv = std::max(1, config.subdivRender);
+            std::vector<Vec3> reales;
 
-                    if (hasPrevReal) {
-                        renderLineIndices.push_back(prevRealIdx);
-                        renderLineIndices.push_back(currIdx);
+            for (const auto& mechon : mechones) {
+                reales.clear();
+                for (const auto& p : mechon.particulas) {
+                    if (p.virt) {
+                        renderVirtualPositions.push_back(p.X);
+                    } else {
+                        reales.push_back(p.X);
                     }
-                    prevRealIdx = currIdx;
-                    hasPrevReal = true;
+                }
+
+                size_t n = reales.size();
+                if (n < 2) continue;
+
+                unsigned int prevIdx = static_cast<unsigned int>(renderLinePositions.size());
+                renderLinePositions.push_back(reales[0]);
+
+                for (size_t i = 0; i + 1 < n; ++i) {
+                    const Vec3& p0 = (i > 0) ? reales[i - 1] : reales[0];
+                    const Vec3& p1 = reales[i];
+                    const Vec3& p2 = reales[i + 1];
+                    const Vec3& p3 = (i + 2 < n) ? reales[i + 2] : reales[n - 1];
+
+                    for (int step = 1; step <= subdiv; ++step) {
+                        float t = static_cast<float>(step) / static_cast<float>(subdiv);
+                        Vec3 pos = (step == subdiv) ? p2 : catmullRom(p0, p1, p2, p3, t);
+
+                        unsigned int currIdx = static_cast<unsigned int>(renderLinePositions.size());
+                        renderLinePositions.push_back(pos);
+                        renderLineIndices.push_back(prevIdx);
+                        renderLineIndices.push_back(currIdx);
+                        prevIdx = currIdx;
+                    }
                 }
             }
         }
-    }
 
     void stepSimulation(float dt, float time) {
         (void)time;
@@ -260,7 +294,7 @@ struct OrbitCamera {
 static OrbitCamera gCamera;
 static bool gDragging = false;
 static double gLastX = 0.0, gLastY = 0.0;
-static bool gShowVirtualParticles = true;
+static bool gShowVirtualParticles = false;
 static bool gPaused = false;
 static HairSystem* gHairSystem = nullptr;
 
@@ -549,6 +583,8 @@ int main() {
     double lastTime = glfwGetTime();
     double fpsTimer = lastTime;
     int frameCount = 0;
+    float simAccumulator = 0.0f;
+    const float fixedDt = 1.0f / 60.0f;
 
     while (!glfwWindowShouldClose(window)) {
         glfwPollEvents();
@@ -556,13 +592,21 @@ int main() {
         double now = glfwGetTime();
         float dt = static_cast<float>(now - lastTime);
         lastTime = now;
-        if (dt > 0.05f) dt = 0.05f;
+        dt = glm::clamp(dt, 1e-4f, 0.05f);
 
         processContinuousInput(window, hairSystem, dt, static_cast<float>(now));
 
         if (!gPaused) {
-            hairSystem.stepSimulation(dt, static_cast<float>(now));
-            hairSystem.syncRenderBuffers();
+            simAccumulator += dt;
+            int subSteps = 0;
+            while (simAccumulator >= fixedDt && subSteps < 3) {
+                hairSystem.stepSimulation(fixedDt, static_cast<float>(now));
+                simAccumulator -= fixedDt;
+                subSteps++;
+            }
+            if (subSteps > 0) {
+                hairSystem.syncRenderBuffers();
+            }
         }
 
         // Subir posiciones e indices de hebras (realoja si cambia la cantidad de particulas)
