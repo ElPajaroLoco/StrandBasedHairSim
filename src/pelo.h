@@ -11,6 +11,7 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <cstdint>
 #include <cstddef>
+#include <cassert>
 
 #define AMORTIGUAMIENTO_AIRE 0.5f
 
@@ -182,9 +183,9 @@ private:
 };
 
 //Simulación principal del pelo
-void simulacion(std::vector<t_mechon> &mechon, const int &numMechones, const int &particulasPorMechon, const float &dt, GlobalSpatialHash &grid);
+void simulacion(std::vector<t_mechon> &mechon, const int &numMechones, const int &particulasPorMechon, const float &dt, GlobalSpatialHash &grid, const Vec3 &fuerzaViento);
 
-void strandDynamicsIntegration(const float &dt, t_mechon &mechon);
+void strandDynamicsIntegration(const float &dt, t_mechon &mechon, const Vec3 &fuerzaViento);
 
 void paso10(t_mechon &mechon, const float &dt);
 

@@ -80,13 +80,7 @@ struct HairSystem {
             t_mechon& mechon = mechones[idxM];
             int N = config.particulasPorMechon;
 
-            mechon.m = N;
-            mechon.particulas.resize(N);
             mechon.muelles.clear();
-            mechon.b.assign(N, Vec3(0.0f));
-            mechon.A.resize(N);
-
-            //mechon.matriz7.b.assign(N, Vec3(0.0f));
 
             float uDist = (idxM + 0.5f) / static_cast<float>(config.numMechones);
             float phi = std::acos(1.0f - 0.65f * uDist);
@@ -101,15 +95,50 @@ struct HairSystem {
             Vec3 root = cabeza.centro + normal * cabeza.radio;
             Vec3 tangent = glm::normalize(Vec3(normal.x * 0.3f, -1.0f, normal.z * 0.3f));
 
+            // 1. Generar partículas reales iniciales
+            std::vector<t_particula> reales(N);
             for (int i = 0; i < N; ++i) {
-                t_particula& p = mechon.particulas[i];
-                p.X = root + tangent * (i * config.longitudSegmento);
-                p.V = Vec3(0.0f);
-                p.nu = (i == 0) ? 0 : 1;
-                p.virt = false;
+                reales[i].X = root + tangent * (i * config.longitudSegmento);
+                reales[i].V = Vec3(0.0f);
+                reales[i].nu = (i == 0) ? 0.0f : 10000.0f; // Masa 0.0001 kg -> nu = 10000
+                reales[i].virt = false;
             }
 
-            for (int i = 0; i < N - 1; ++i) {
+            // 2. Insertar partículas virtuales en tramos rectos
+            mechon.particulas.clear();
+            float dOffset = 0.25f * config.longitudSegmento;
+
+            for (int k = 0; k < N; ++k) {
+                mechon.particulas.push_back(reales[k]);
+
+                if (k < N - 2) {
+                    Vec3 eK  = reales[k + 1].X - reales[k].X;
+                    Vec3 eK1 = reales[k + 2].X - reales[k + 1].X;
+
+                    // Si los segmentos consecutivos son colineales, insertamos partícula virtual
+                    if (glm::length(glm::cross(eK, eK1)) < 1e-5f) {
+                        Vec3 uVec = calcularPerpendicularU(eK);
+                        float uLen = glm::length(uVec);
+                        Vec3 uUnit = (uLen > 1e-6f) ? (uVec / uLen) : Vec3(0.0f, 1.0f, 0.0f);
+
+                        t_particula pVirt;
+                        pVirt.X = 0.5f * (reales[k].X + reales[k + 1].X) + dOffset * uUnit;
+                        pVirt.V = Vec3(0.0f);
+                        pVirt.nu = 10000.0f;
+                        pVirt.virt = true;
+                        mechon.particulas.push_back(pVirt);
+                    }
+                }
+            }
+
+            // Actualizar tamaño total (reales + virtuales) y redimensionar b y A
+            int M = static_cast<int>(mechon.particulas.size());
+            mechon.m = M;
+            mechon.b.assign(M, Vec3(0.0f));
+            mechon.A.resize(M);
+
+            // Rellenar vectores geométricos e, u y uUnitario de cada partícula
+            for (int i = 0; i < M - 1; ++i) {
                 Vec3 eVec = mechon.particulas[i + 1].X - mechon.particulas[i].X;
                 Vec3 uVec = calcularPerpendicularU(eVec);
                 float uLen = glm::length(uVec);
@@ -118,26 +147,46 @@ struct HairSystem {
                 mechon.particulas[i].e = eVec;
                 mechon.particulas[i].u = uVec;
                 mechon.particulas[i].uUnitario = uUnit;
+            }
 
+            if (M >= 2) {
+                mechon.particulas[M - 1].e = mechon.particulas[M - 2].e;
+                mechon.particulas[M - 1].u = mechon.particulas[M - 2].u;
+                mechon.particulas[M - 1].uUnitario = mechon.particulas[M - 2].uUnitario;
+            }
+
+            // 3. Conectar los 4 tipos de muelles (Borde, Flexión, Torsión y Altitud) sin duplicados
+            auto agregarMuelle = [&](int idxI, int idxF, float kVal) {
+                if (idxI < 0 || idxF >= M) return;
+                for (auto& m : mechon.muelles) {
+                    if ((m.idxI == idxI && m.idxF == idxF) || (m.idxI == idxF && m.idxF == idxI)) {
+                        m.K += kVal;
+                        return;
+                    }
+                }
                 t_muelle muelle;
-                muelle.idxI = i;
-                muelle.idxF = i + 1;
-                muelle.longitudReposo = glm::length(eVec);
-                muelle.K = config.kEstructural;
+                muelle.idxI = idxI;
+                muelle.idxF = idxF;
+                muelle.longitudReposo = glm::length(mechon.particulas[idxF].X - mechon.particulas[idxI].X);
+                muelle.K = kVal;
                 mechon.muelles.push_back(muelle);
-            }
+            };
 
-            if (N >= 2) {
-                mechon.particulas[N - 1].e = mechon.particulas[N - 2].e;
-                mechon.particulas[N - 1].u = mechon.particulas[N - 2].u;
-                mechon.particulas[N - 1].uUnitario = mechon.particulas[N - 2].uUnitario;
-            }
+            float kBorde   = 20000.0f * 0.0001f; // 2.0f
+            float kFlexion = 10000.0f * 0.0001f; // 1.0f
 
+            // Primero los de borde (índices 0 a M-2) para que paso10 los encuentre directamente
+            for (int i = 0; i < M - 1; ++i) agregarMuelle(i, i + 1, kBorde);
+            for (int i = 0; i < M - 2; ++i) agregarMuelle(i, i + 2, kFlexion);
+            for (int i = 0; i < M - 3; ++i) {
+                agregarMuelle(i, i + 3, kFlexion);     // Torsión
+                agregarMuelle(i, i + 2, kFlexion);     // Altitud 1
+                agregarMuelle(i + 1, i + 3, kFlexion); // Altitud 2
+                agregarMuelle(i, i + 3, kFlexion);     // Altitud 3
+            }
         }
 
         grid.init(mechones, 1.5f * h);
-        std::vector<std::vector<int>> neighbors(grid.totalParticles());
-
         syncRenderBuffers();
     }
 
@@ -170,11 +219,10 @@ struct HairSystem {
     }
 
     void stepSimulation(float dt, float time) {
-        (void)dt;
         (void)time;
 
-        // Llama directamente a tu funcion declarada en pelo.h
-        simulacion(mechones, config.numMechones, config.particulasPorMechon, dt, grid);
+        // Llama directamente a tu funcion declarada en pelo.h pasando el viento
+        simulacion(mechones, config.numMechones, config.particulasPorMechon, dt, grid, viento.obtenerVector());
     }
 };
 
