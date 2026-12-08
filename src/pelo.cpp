@@ -3,110 +3,8 @@
 #include "glm/matrix.hpp"
 #include <cmath>
 #include <cstdlib>
+#include <vector>
 
-
-struct CellCoord {
-    int x, y, z;
-};
-
-class SpatialHashGrid {
-public:
-    // Recomendado: cellSize = 1.5f * h, tableSize ~= 2 * numParticulas
-    SpatialHashGrid(float cellSize, size_t maxParticles, size_t tableSize = 0)
-        : invCellSize_(1.0f / cellSize),
-          tableSize_(tableSize > 0 ? tableSize : std::max<size_t>(1, maxParticles * 2)),
-          head_(tableSize_, -1),
-          next_(maxParticles, -1),
-          cellCoords_(maxParticles) {}
-
-    // Paso 11a: Reconstruye la tabla en O(N) sin reservar memoria
-    void build(const std::vector<Vec3>& positions) {
-        if (next_.size() < positions.size()) {
-            next_.resize(positions.size(), -1);
-            cellCoords_.resize(positions.size());
-        }
-
-        // 1. Vaciar todas las cubetas
-        std::fill(head_.begin(), head_.end(), -1);
-
-        // 2. Insertar cada partícula en la cabeza de su cubeta
-        for (int i = 0; i < static_cast<int>(positions.size()); ++i) {
-            CellCoord c = toCell(positions[i]);
-            cellCoords_[i] = c;
-
-            size_t bucket = hashCoords(c.x, c.y, c.z);
-            next_[i] = head_[bucket];
-            head_[bucket] = i;
-        }
-    }
-
-    // Paso 11b: Obtiene los vecinos N_i dentro del radio h (sin incluir a particleIdx)
-    void queryNeighbors(const std::vector<Vec3>& positions,
-                        int particleIdx,
-                        float radius,
-                        std::vector<int>& outNeighbors) const {
-        outNeighbors.clear();
-
-        const Vec3& p = positions[particleIdx];
-        const float radiusSq = radius * radius;
-
-        // Rango exacto de celdas cubiertas por la esfera de radio h
-        int minX = coordToCell(p.x - radius);
-        int maxX = coordToCell(p.x + radius);
-        int minY = coordToCell(p.y - radius);
-        int maxY = coordToCell(p.y + radius);
-        int minZ = coordToCell(p.z - radius);
-        int maxZ = coordToCell(p.z + radius);
-
-        for (int gx = minX; gx <= maxX; ++gx) {
-            for (int gy = minY; gy <= maxY; ++gy) {
-                for (int gz = minZ; gz <= maxZ; ++gz) {
-                    size_t bucket = hashCoords(gx, gy, gz);
-
-                    for (int j = head_[bucket]; j != -1; j = next_[j]) {
-                        if (j == particleIdx) continue;
-
-                        // Evita falsos vecinos por colisión de hash y duplicados
-                        // si dos celdas del rango caen en la misma cubeta
-                        const CellCoord& cj = cellCoords_[j];
-                        if (cj.x != gx || cj.y != gy || cj.z != gz) continue;
-
-                        float dx = p.x - positions[j].x;
-                        float dy = p.y - positions[j].y;
-                        float dz = p.z - positions[j].z;
-                        float distSq = dx * dx + dy * dy + dz * dz;
-
-                        if (distSq < radiusSq) {
-                            outNeighbors.push_back(j);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-private:
-    float invCellSize_;
-    size_t tableSize_;
-    std::vector<int> head_;            // Primera partícula de cada cubeta (-1 si vacía)
-    std::vector<int> next_;            // Siguiente partícula en la misma cubeta
-    std::vector<CellCoord> cellCoords_;// Celda real de cada partícula
-
-    inline int coordToCell(float coord) const {
-        return static_cast<int>(std::floor(coord * invCellSize_));
-    }
-
-    inline CellCoord toCell(const Vec3& p) const {
-        return { coordToCell(p.x), coordToCell(p.y), coordToCell(p.z) };
-    }
-
-    inline size_t hashCoords(int gx, int gy, int gz) const {
-        uint32_t h = (static_cast<uint32_t>(gx) * 73856093u) ^
-                     (static_cast<uint32_t>(gy) * 19349663u) ^
-                     (static_cast<uint32_t>(gz) * 83492791u);
-        return static_cast<size_t>(h) % tableSize_;
-    }
-};
 
 Mat3 transponerDosVectores(const Vec3 &a) {
     Mat3 res;
@@ -156,31 +54,126 @@ Mat3 operator*(const Mat3 &mat, const float &a) {
     return res;
 }
 
-
-void simulacion(std::vector<t_mechon> &mechon, const int &numMechones, const int &particulasPorMechon, const float &dt ) {
+void simulacion(std::vector<t_mechon> &mechon, const int &numMechones, const int &particulasPorMechon, const float &dt, GlobalSpatialHash &grid) {
+    float r0 = 0.005f;          // Radio de partícula (ajusta según tu escala)
+    float h  = 3.0f * r0;
 
     for (int i = 0; i < mechon.size(); ++i) {
         strandDynamicsIntegration(dt, mechon[i]);
         paso10(mechon[i], dt);
-        //paso12(mechon[i], dt);
     }
+
+    std::vector<std::vector<int>> neighbors(grid.totalParticles());
+    grid.build(mechon);
+    for (int s = 0; s < static_cast<int>(mechon.size()); ++s) {
+        for (int p = 0; p < static_cast<int>(mechon[s].particulas.size()); ++p) {
+            int gid = grid.toGlobalIndex(s, p);
+            grid.queryNeighbors(mechon, s, p, h, neighbors[gid]);
+        }
+    }
+
+    paso12(mechon, dt, grid, neighbors, dt);
+
+    paso13(mechon, neighbors, grid);
+
 }
 
-void paso12(t_mechon &mechon, const float &d) {
-
-    // Inicialización (una sola vez al crear la escena)
+void paso13(std::vector<t_mechon> &mechon, const std::vector<std::vector<int>> &neighbors, GlobalSpatialHash &grid) {
     float r0 = 0.005f;          // Radio de partícula (ajusta según tu escala)
-    float h  = 3.0f * r0;       // Radio de soporte del kernel
-    float cellSize = 1.5f * h;  // Tamaño de celda del paper
+    float h  = 3.0f * r0;
+    float C; //Viscosidad
 
-    SpatialHashGrid grid(cellSize, mechon.particulas.size());
-    std::vector<std::vector<int>> neighbors(mechon.particulas.size());
+    std::vector<std::vector<Vec3>> velocidades(mechon.size(), std::vector<Vec3> (mechon[0].particulas.size()));
 
-    // --- En cada frame (Paso 11) ---
-    grid.build(mechon.getPositions());
+    for (int i = 0; i < mechon.size(); ++i) {
+        for (int j = 1; j < mechon[0].particulas.size(); ++j) {
+            Vec3 sum(0,0,0);
+            for (auto &nodo : neighbors[i]) {
+                t_particula nodoJ = mechon[grid.toRef(nodo).strandIdx].particulas[grid.toRef(nodo).localIdx];
 
-    for (int i = 0; i < static_cast<int>(mechon.particulas.size()); ++i) {
-        grid.queryNeighbors(mechon.getPositions(), i, h, neighbors[i]);
+                Vec3 dist = mechon[i].particulas[j].X - nodoJ.X;
+
+
+                float r = std::sqrt(dist[0] * dist[0] + dist[1] * dist[1] + dist[2] * dist[2]);
+
+                sum += (nodoJ.V - mechon[i].particulas[j].V) * W(r, h);
+
+            }
+            velocidades[i][j] = mechon[i].particulas[j].V + C * sum;
+        }
+    }
+
+    for (int i = 0; i < mechon.size(); ++i) {
+        for (int j = 1; j < mechon[0].particulas.size(); ++j) {
+            mechon[i].particulas[j].V = velocidades[i][j];
+        }
+    }
+
+}
+
+void paso12(std::vector<t_mechon> &mechon, const float &d, GlobalSpatialHash &grid, const std::vector<std::vector<int>> &neighbors, const float &dt) {
+    float r0 = 0.005f;
+
+    float h  = 3.0f * r0;
+
+    for (int k = 0; k < 5; ++k) {
+        for (int i = 0; i < mechon.size(); ++i) {
+            for (int j = 0; j < mechon[0].particulas.size(); ++j) {
+                float sumC = 0.0f;
+                Vec3 sumG(0,0,0);
+                float sumS = 0.0f;
+
+                for (auto &nodo : neighbors[i]) {
+                    t_particula nodoJ = mechon[grid.toRef(nodo).strandIdx].particulas[grid.toRef(nodo).localIdx];
+
+                    Vec3 dist = mechon[i].particulas[j].X - nodoJ.X;
+                    sumC += W(std::sqrt(dist[0] * dist[0] + dist[1] * dist[1] + dist[2] * dist[2]), h);
+
+                    Vec3 aux = gradientW(dist, h);
+                    sumG += aux;
+
+                    Vec3 aux2 = -(float)std::pow(r0,3) * aux;
+                    sumS += (aux2[0] * aux2[0] + aux2[1] * aux2[1] + aux2[2] * aux2[2]);
+                }
+
+                float Ci = std::pow(r0,3) * sumC - 1;
+                Vec3 Gi = (float)std::pow(r0,3) * sumG;
+                float Sgrad = (Gi[0] * Gi[0] + Gi[1] * Gi[1] + Gi[2] * Gi[2]) + sumS;
+
+                float ep;
+                if (Ci < 0) ep = 100;
+                else ep = 10;
+
+                mechon[i].particulas[j].lambda = - (Ci/(Sgrad + ep));
+            }
+        }
+    }
+
+    float Kcorr = 0.001;
+    int n = 4;
+    float q = 0.2 * h;
+
+    for (int i = 0; i < mechon.size(); ++i) {
+        for (int j = 1; j < mechon[0].particulas.size(); ++j) {
+            Vec3 sum(0,0,0);
+            for (auto &nodo : neighbors[i]) {
+                t_particula nodoJ = mechon[grid.toRef(nodo).strandIdx].particulas[grid.toRef(nodo).localIdx];
+
+                Vec3 dist = mechon[i].particulas[j].X - nodoJ.X;
+
+
+                float Scorr = -Kcorr * std::pow((W(std::sqrt(dist[0] * dist[0] + dist[1] * dist[1] + dist[2] * dist[2]), h)/W(q, h)), n);
+
+                sum += (mechon[i].particulas[j].lambda + nodoJ.lambda + Scorr) * gradientW(dist, h);
+            }
+
+            Vec3 gradX = (float)std::pow(r0,3) * sum;
+            mechon[i].particulas[j].X += gradX;
+        }
+    }
+
+    for (int i = 0; i < mechon.size(); ++i) {
+        paso10(mechon[i], dt);
     }
 }
 
@@ -327,5 +320,93 @@ void strandDynamicsIntegration(const float &dt, t_mechon &mechon) {
         }
         mechon.particulas[i].V = vi;
         mechon.particulas[i].X += dt * vi;
+    }
+}
+
+void GlobalSpatialHash::init(const std::vector<t_mechon>& mechones, float cellSize) {
+    invCellSize_ = 1.0f / cellSize;
+    strandOffsets_.resize(mechones.size());
+    refs_.clear();
+
+    int totalParticles = 0;
+    for (int s = 0; s < static_cast<int>(mechones.size()); ++s) {
+        strandOffsets_[s] = totalParticles;
+        const auto& parts = mechones[s].particulas;
+        for (int p = 0; p < static_cast<int>(parts.size()); ++p) {
+            refs_.push_back({s, p});
+            totalParticles++;
+        }
+    }
+
+    tableSize_ = std::max<std::size_t>(1, static_cast<std::size_t>(totalParticles) * 2);
+    head_.assign(tableSize_, -1);
+    next_.assign(totalParticles, -1);
+    cellCoords_.resize(totalParticles);
+}
+
+void GlobalSpatialHash::build(const std::vector<t_mechon>& mechones, bool ignorarVirtuales) {
+    std::fill(head_.begin(), head_.end(), -1);
+
+    int gid = 0;
+    for (int s = 0; s < static_cast<int>(mechones.size()); ++s) {
+        const auto& parts = mechones[s].particulas;
+        for (int p = 0; p < static_cast<int>(parts.size()); ++p, ++gid) {
+            if (ignorarVirtuales && parts[p].virt) continue;
+
+            CellCoord c = toCell(parts[p].X);
+            cellCoords_[gid] = c;
+
+            std::size_t bucket = hashCoords(c.x, c.y, c.z);
+            next_[gid] = head_[bucket];
+            head_[bucket] = gid;
+        }
+    }
+}
+
+void GlobalSpatialHash::queryNeighbors(const std::vector<t_mechon>& mechones,
+                                       int mechonIdx,
+                                       int localIdx,
+                                       float radius,
+                                       std::vector<int>& outGlobalNeighbors,
+                                       bool ignorarVirtuales) const {
+    outGlobalNeighbors.clear();
+
+    const t_particula& self = mechones[mechonIdx].particulas[localIdx];
+    if (ignorarVirtuales && self.virt) return;
+
+    const int selfGid = toGlobalIndex(mechonIdx, localIdx);
+    const Vec3& p = self.X;
+    const float radiusSq = radius * radius;
+
+    int minX = coordToCell(p.x - radius), maxX = coordToCell(p.x + radius);
+    int minY = coordToCell(p.y - radius), maxY = coordToCell(p.y + radius);
+    int minZ = coordToCell(p.z - radius), maxZ = coordToCell(p.z + radius);
+
+    for (int gx = minX; gx <= maxX; ++gx) {
+        for (int gy = minY; gy <= maxY; ++gy) {
+            for (int gz = minZ; gz <= maxZ; ++gz) {
+                std::size_t bucket = hashCoords(gx, gy, gz);
+
+                for (int j = head_[bucket]; j != -1; j = next_[j]) {
+                    if (j == selfGid) continue;
+
+                    const CellCoord& cj = cellCoords_[j];
+                    if (cj.x != gx || cj.y != gy || cj.z != gz) continue;
+
+                    const ParticleRef& refJ = refs_[j];
+                    const t_particula& partJ = mechones[refJ.strandIdx].particulas[refJ.localIdx];
+                    if (ignorarVirtuales && partJ.virt) continue;
+
+                    const Vec3& pj = partJ.X;
+                    float dx = p.x - pj.x;
+                    float dy = p.y - pj.y;
+                    float dz = p.z - pj.z;
+
+                    if (dx * dx + dy * dy + dz * dz < radiusSq) {
+                        outGlobalNeighbors.push_back(j);
+                    }
+                }
+            }
+        }
     }
 }

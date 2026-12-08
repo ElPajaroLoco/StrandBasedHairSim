@@ -31,6 +31,13 @@ struct HairSystem {
     SimConfig config;
     std::vector<t_mechon> mechones;
 
+    // Inicialización (una sola vez al crear la escena)
+    float r0 = 0.005f;          // Radio de partícula (ajusta según tu escala)
+    float h  = 3.0f * r0;       // Radio de soporte del kernel
+    float cellSize = 1.5f * h;  // Tamaño de celda del paper
+
+    GlobalSpatialHash grid;
+
     t_esferaColision cabeza;
     t_esferaColision objetoColision;
     t_viento viento;
@@ -124,7 +131,11 @@ struct HairSystem {
                 mechon.particulas[N - 1].u = mechon.particulas[N - 2].u;
                 mechon.particulas[N - 1].uUnitario = mechon.particulas[N - 2].uUnitario;
             }
+
         }
+
+        grid.init(mechones, 1.5f * h);
+        std::vector<std::vector<int>> neighbors(grid.totalParticles());
 
         syncRenderBuffers();
     }
@@ -162,7 +173,7 @@ struct HairSystem {
         (void)time;
 
         // Llama directamente a tu funcion declarada en pelo.h
-        simulacion(mechones, config.numMechones, config.particulasPorMechon, dt);
+        simulacion(mechones, config.numMechones, config.particulasPorMechon, dt, grid);
     }
 };
 

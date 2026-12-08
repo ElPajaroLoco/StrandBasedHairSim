@@ -11,6 +11,9 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <vector>
+#include <cstdint>
+#include <cstddef>
 
 //Offet para la particula virtual
 #define Doffset 12
@@ -71,6 +74,8 @@ struct t_particula {
     float nu;
     //Indicca si la particula es virtual
     bool virt;
+
+    float lambda;
 };
 
 //Para borrar
@@ -114,8 +119,71 @@ struct t_mechon {
     }
 };
 
+struct CellCoord {
+    int x, y, z;
+};
 
-void simulacion(std::vector<t_mechon> &mechon, const int &numMechones, const int &particulasPorMechon, const float &dt);
+struct ParticleRef {
+    int strandIdx; // Índice del mechón
+    int localIdx;  // Índice de la partícula dentro del mechón
+};
+
+class GlobalSpatialHash {
+public:
+    // Se inicializa una sola vez pasando todos los mechones
+    void init(const std::vector<t_mechon>& mechones, float cellSize);
+
+    // Paso 11a: Mete las partículas de todos los mechones en la misma tabla
+    void build(const std::vector<t_mechon>& mechones, bool ignorarVirtuales = true);
+
+    // Paso 11b: Busca vecinos globales para la partícula (mechonIdx, localIdx)
+    void queryNeighbors(const std::vector<t_mechon>& mechones,
+                        int mechonIdx,
+                        int localIdx,
+                        float radius,
+                        std::vector<int>& outGlobalNeighbors,
+                        bool ignorarVirtuales = true) const;
+
+    // Helpers para convertir entre índice global y (mechón, partícula)
+    inline int toGlobalIndex(int mechonIdx, int localIdx) const {
+        return strandOffsets_[mechonIdx] + localIdx;
+    }
+
+    inline const ParticleRef& toRef(int globalIdx) const {
+        return refs_[globalIdx];
+    }
+
+    inline int totalParticles() const {
+        return static_cast<int>(refs_.size());
+    }
+
+private:
+    float invCellSize_ = 1.0f;
+    std::size_t tableSize_ = 1;
+    std::vector<int> strandOffsets_;
+    std::vector<ParticleRef> refs_;
+    std::vector<int> head_;
+    std::vector<int> next_;
+    std::vector<CellCoord> cellCoords_;
+
+    inline int coordToCell(float coord) const {
+        return static_cast<int>(std::floor(coord * invCellSize_));
+    }
+
+    inline CellCoord toCell(const Vec3& p) const {
+        return { coordToCell(p.x), coordToCell(p.y), coordToCell(p.z) };
+    }
+
+    inline std::size_t hashCoords(int gx, int gy, int gz) const {
+        uint32_t h = (static_cast<uint32_t>(gx) * 73856093u) ^
+                     (static_cast<uint32_t>(gy) * 19349663u) ^
+                     (static_cast<uint32_t>(gz) * 83492791u);
+        return static_cast<std::size_t>(h) % tableSize_;
+    }
+};
+
+
+void simulacion(std::vector<t_mechon> &mechon, const int &numMechones, const int &particulasPorMechon, const float &dt, GlobalSpatialHash &grid);
 
 constexpr Mat3 matrixIdentidad() { //Constexpr evalúa una funcion o expresion en tiempo de compilación y la calcula al compilar (A veces hace milagros)
     return Mat3(1,0,0,0,1,0,0,0,1);
@@ -125,7 +193,9 @@ Mat3 transponerDosVectores(const Vec3 &a);
 
 void paso10(t_mechon &mechon, const float &dt);
 
-void paso12(t_mechon &mechon, const float &d);
+void paso12(std::vector<t_mechon> &mechon, const float &d, GlobalSpatialHash &grid, const std::vector<std::vector<int>> &neighbors, const float &dt);
+
+void paso13(std::vector<t_mechon> &mechon, const std::vector<std::vector<int>> &neighbors, GlobalSpatialHash &grid);
 
 float W(const float &r, const float &h);
 
