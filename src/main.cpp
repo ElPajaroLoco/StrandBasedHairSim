@@ -19,12 +19,13 @@ struct t_esferaColision {
     Vec3 centro = Vec3(0.65f, 0.05f, 0.0f);
     Vec3 velocidad = Vec3(0.0f);
     float radio = 0.14f;
+    float friccion = 0.35f;
 };
 
 struct SimConfig {
     int numMechones = 200;
     int particulasPorMechon = 16;
-    float longitudSegmento = 0.04f;
+    float longitudSegmento = 0.02f;
     float kEstructural = 500.0f;
 };
 
@@ -38,6 +39,8 @@ struct HairSystem {
     float cellSize = 1.5f * h;  // Tamaño de celda del paper
 
     GlobalSpatialHash grid;
+
+    CollisionBuffer collisionBuffer;
 
     t_esferaColision cabeza;
     t_esferaColision objetoColision;
@@ -73,6 +76,10 @@ struct HairSystem {
         viento.direccion = Vec3(1.0f, 0.0f, 0.0f);
         viento.intensidad = 5.0f;
 
+
+
+        collisionBuffer.clear();
+
         mechones.clear();
         mechones.resize(config.numMechones);
 
@@ -92,8 +99,15 @@ struct HairSystem {
                 std::sin(phi) * std::sin(theta)
             ));
 
-            Vec3 root = cabeza.centro + normal * cabeza.radio;
-            Vec3 tangent = glm::normalize(Vec3(normal.x * 0.3f, -1.0f, normal.z * 0.3f));
+            Vec3 root = cabeza.centro + normal * (cabeza.radio + r0);
+            Vec3 down(0.0f, -1.0f, 0.0f);
+            Vec3 surfTan = down - glm::dot(down, normal) * normal;
+            Vec3 tangent = (glm::length(surfTan) > 1e-4f)
+                ? glm::normalize(glm::normalize(surfTan) + 0.35f * normal)
+                : normal;
+
+            //Vec3 root = cabeza.centro + normal * cabeza.radio;
+            //Vec3 tangent = glm::normalize(Vec3(normal.x * 0.3f, -1.0f, normal.z * 0.3f));
 
             // 1. Generar partículas reales iniciales
             std::vector<t_particula> reales(N);
@@ -220,9 +234,11 @@ struct HairSystem {
 
     void stepSimulation(float dt, float time) {
         (void)time;
+        std::vector<t_colisionador> cols;
+        cols.push_back({ cabeza.activo, cabeza.centro, cabeza.velocidad, cabeza.radio, 0.4f });
+        cols.push_back({ objetoColision.activo, objetoColision.centro, objetoColision.velocidad, objetoColision.radio, 0.35f });
 
-        // Llama directamente a tu funcion declarada en pelo.h pasando el viento
-        simulacion(mechones, config.numMechones, config.particulasPorMechon, dt, grid, viento.obtenerVector());
+        simulacion(mechones, config.numMechones, config.particulasPorMechon, dt, grid, viento.obtenerVector(), cols, collisionBuffer);
     }
 };
 

@@ -17,6 +17,8 @@
 #define AMORTIGUAMIENTO_AIRE 0.5f
 #define MAX_COLS 16
 #define EOFFSET 0.005f
+#define PARTICLE_RADIUS 0.004f
+#define KERNEL_H (3.0f * PARTICLE_RADIUS)
 
 using Vec3 = glm::vec3;
 using Mat3 = glm::mat3;
@@ -98,10 +100,14 @@ struct t_particula {
     Vec3 uUnitario;
     //0 si esta pegada al cuero cabelludo, 1/m si la raiz esta pegada a la cabeza, int en otro caso
     float nu;
-    //Indicca si la particula es virtual
-    bool virt;
+    // Indica si la particula es virtual
+    bool virt = false;
 
-    float lambda;
+    float lambda = 0.0f;
+
+    // Índices de la partícula real anterior y siguiente en el mismo mechón (-1 si no existe)
+    int prevReal = -1;
+    int sigReal = -1;
 };
 
 //Estructura de un muelle
@@ -118,6 +124,8 @@ struct t_muelle {
 struct t_mechon {
     //num_particulas
     int m;
+    // Longitud en reposo entre dos partículas reales consecutivas
+    float longitudSegmentoReal = 0.015f;
     //Lista de particulas
     std::vector<t_particula> particulas;
     //Lista de muelles
@@ -221,7 +229,7 @@ void paso14_19(std::vector<t_mechon> &mechon,
 
 void strandDynamicsIntegration(const float &dt, t_mechon &mechon, const Vec3 &fuerzaViento);
 
-void paso10(t_mechon &mechon, const float &dt);
+void paso10(t_mechon &mechon, const float &dt, const bool &actualizarVel);
 
 void paso12(std::vector<t_mechon> &mechon, const float &d, GlobalSpatialHash &grid, const std::vector<std::vector<int>> &neighbors, const float &dt);
 
@@ -231,6 +239,5 @@ float W(const float &r, const float &h);
 
 Vec3 gradientW(const Vec3 &r, const float &h);
 
-aux14 distanciaSegmento(const Vec3 &x1, const Vec3 &x2, const Vec3 &x3, const Vec3 &x4);
-
+void distanciaSegmentos(const Vec3 &x1, const Vec3 &x2, const Vec3 &x3, const Vec3 &x4, float &s, float &t, Vec3 &n, float &d);
 #endif
