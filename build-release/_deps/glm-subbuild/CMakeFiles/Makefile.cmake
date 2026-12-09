@@ -10,10 +10,8 @@ set(CMAKE_MAKEFILE_DEPENDS
   "CMakeFiles/4.4.4/CMakeSystem.cmake"
   "CMakeLists.txt"
   "glm-populate-prefix/tmp/glm-populate-mkdirs.cmake"
-  "C:/Program Files/CMake/share/cmake-4.4/Modules/CMakeDetermineSystem.cmake"
   "C:/Program Files/CMake/share/cmake-4.4/Modules/CMakeGenericSystem.cmake"
   "C:/Program Files/CMake/share/cmake-4.4/Modules/CMakeInitializeConfigs.cmake"
-  "C:/Program Files/CMake/share/cmake-4.4/Modules/CMakeSystem.cmake.in"
   "C:/Program Files/CMake/share/cmake-4.4/Modules/CMakeSystemSpecificInformation.cmake"
   "C:/Program Files/CMake/share/cmake-4.4/Modules/CMakeSystemSpecificInitialize.cmake"
   "C:/Program Files/CMake/share/cmake-4.4/Modules/ExternalProject.cmake"
@@ -38,7 +36,6 @@ set(CMAKE_MAKEFILE_OUTPUTS
 
 # Byproducts of CMake generate step:
 set(CMAKE_MAKEFILE_PRODUCTS
-  "CMakeFiles/4.4.4/CMakeSystem.cmake"
   "glm-populate-prefix/tmp/glm-populate-mkdirs.cmake"
   "glm-populate-prefix/tmp/glm-populate-gitclone.cmake"
   "glm-populate-prefix/src/glm-populate-stamp/glm-populate-gitinfo.txt"

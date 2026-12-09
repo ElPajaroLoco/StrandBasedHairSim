@@ -1,7 +1,6 @@
 #ifndef PELO_H
 #define PELO_H
 
-#include "glm/ext/matrix_transform.hpp"
 #include <array>
 #include <cmath>
 #include <vector>
@@ -104,7 +103,6 @@ struct t_particula {
     bool virt = false;
 
     float lambda = 0.0f;
-
     // Índices de la partícula real anterior y siguiente en el mismo mechón (-1 si no existe)
     int prevReal = -1;
     int sigReal = -1;

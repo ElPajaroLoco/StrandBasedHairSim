@@ -1,7 +1,6 @@
 #include "pelo.h"
 #include "glm/geometric.hpp"
 #include <algorithm>
-#include <utility>
 #include <vector>
 
 Mat3 transponerDosVectores(const Vec3 &a) {
@@ -135,9 +134,7 @@ void paso14_19(std::vector<t_mechon> &mechon,
 
     std::vector<int> vecinos1, vecinos2;
 
-    // =========================================================================
-    // PASO 14 (BLOQUE 1): Auto-colisión segmento-segmento pelo-pelo (solo reales)
-    // =========================================================================
+    // Paso 14 (BLOQUE 1): Auto-colisión segmento-segmento pelo-pelo (solo reales)
     for (int sA = 0; sA < numMechones; ++sA) {
         int numPartA = static_cast<int>(mechon[sA].particulas.size());
 
@@ -267,9 +264,7 @@ void paso14_19(std::vector<t_mechon> &mechon,
         }
     }
 
-    // =========================================================================
-    // PASO 14 (BLOQUE 2): Guardar velocidades y posiciones previas
-    // =========================================================================
+    // Paso 14 (BLOQUE 2): Guardar velocidades y posiciones previas
     std::vector<std::vector<Vec3>> vPrev(numMechones);
     std::vector<std::vector<Vec3>> xAntesSol(numMechones);
     for (int s = 0; s < numMechones; ++s) {
@@ -282,9 +277,7 @@ void paso14_19(std::vector<t_mechon> &mechon,
         }
     }
 
-    // =========================================================================
-    // PASOS 15 AL 19: Colisiones pelo-sólido (cabeza y esfera móvil) + fricción
-    // =========================================================================
+    // Pasos 15 al 19: Colisiones pelo-sólido (cabeza y esfera móvil) + fricción
     const int iterSolidos = 3;
     for (int iter = 0; iter < iterSolidos; ++iter) {
         for (int s = 0; s < numMechones; ++s) {
@@ -507,18 +500,6 @@ void paso12(std::vector<t_mechon> &mechon, const float &d, GlobalSpatialHash &gr
         }
     }
 }
-
-/*
-void paso14(std::vector<t_mechon> &mechon, GlobalSpatialHash &grid) {
-
-    std::vector<int> buffer(mechon.size())
-
-    for (int Sa = 0; Sa < mechon.size()-1; ++Sa) {
-        for (int i = 0; i < mechon[Sa].particulas.size() - 2; ++i) {
-
-        }
-    }
-    }*/
 
 void distanciaSegmentos(const Vec3 &x1, const Vec3 &x2, const Vec3 &x3, const Vec3 &x4, float &s, float &t, Vec3 &n, float &d) {
     Vec3 d1 = x2 - x1;
