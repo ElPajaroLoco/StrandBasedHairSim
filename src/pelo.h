@@ -84,65 +84,88 @@ struct t_colisionador {
 //Mat3 operator*(const Mat3 &mat, const float &a);
 
 Mat3 transponerDosVectores(const Vec3 &a);
+//
+// //Estructura de una partícula
+// struct t_particula {
+//     //Posicion de la particula
+//     Vec3 X;
+//     //Velocidad de la particula
+//     Vec3 V;
+//     //0 si esta pegada al cuero cabelludo, 1/m si la raiz esta pegada a la cabeza, int en otro caso
+//     float nu;
+//     //Indica si la particula es virtual
+//     bool virt = false;
+//     //Lambda
+//     float lambda = 0.0f;
+//     //Índices de la partícula real anterior y siguiente en el mismo mechón (-1 si no existe)
+//     int prevReal = -1;
+//     int sigReal = -1;
+// };
+//
+// //Estructura de un muelle
+// struct t_muelle {
+//     //indices inicial y final
+//     int idxI, idxF;
+//     //longitud en reposo (l = ||xj - xi||)
+//     float longitudReposo;
+//     //constante de elasticidad
+//     float K;
+// };
+//
+// //Estructura de un mechón (pelo)
+// struct t_mechon {
+//     //num_particulas
+//     //int m;
+//     // Longitud en reposo entre dos partículas reales consecutivas
+//     float longitudSegmentoReal = 0.015f;
+//     //Lista de particulas
+//     std::vector<t_particula> particulas;
+//     //Lista de muelles
+//     std::vector<t_muelle> muelles;
+//     //Vector b
+//     std::vector<Vec3> b;
+//     //Matriz heptadiagonal (A en el papaer)
+//     MatrizHeptadiagonal A;
+//
+//
+//
+//     std::vector<Vec3> getPositions() {
+//         std::vector<Vec3> sol(particulas.size());
+//
+//         for (int i = 0; i < particulas.size(); ++i) {
+//             sol[i] = particulas[i].X;
+//         }
+//         return sol;
+//     }
+// };
 
-//Estructura de una partícula
-struct t_particula {
-    //Posicion de la particula
-    Vec3 X;
-    //Velocidad de la particula
-    Vec3 V;
-    //Distancia a la siguiente particula
-    //Vec3 e;
-    //Perpendicular de e. u = ex(1,0,0) o u = ex(0,1,0)
-    //Vec3 u;
-    //U unitario
-    //Vec3 uUnitario;
-    //0 si esta pegada al cuero cabelludo, 1/m si la raiz esta pegada a la cabeza, int en otro caso
-    float nu;
-    //Indica si la particula es virtual
-    bool virt = false;
-    //Lambda
-    float lambda = 0.0f;
-    //Índices de la partícula real anterior y siguiente en el mismo mechón (-1 si no existe)
-    int prevReal = -1;
-    int sigReal = -1;
-};
+struct t_melena {
+    int numMechones;
+    int totalParticulas;
+    int particulasPorMechon;
 
-//Estructura de un muelle
-struct t_muelle {
-    //indices inicial y final
-    int idxI, idxF;
-    //longitud en reposo (l = ||xj - xi||)
-    float longitudReposo;
-    //constante de elasticidad
-    float K;
-};
+    std::vector<float> longitudSegmentoReal; // tamaño numMechones
 
-//Estructura de un mechón (pelo)
-struct t_mechon {
-    //num_particulas
-    //int m;
-    // Longitud en reposo entre dos partículas reales consecutivas
-    float longitudSegmentoReal = 0.015f;
-    //Lista de particulas
-    std::vector<t_particula> particulas;
-    //Lista de muelles
-    std::vector<t_muelle> muelles;
-    //Vector b
-    std::vector<Vec3> b;
-    //Matriz heptadiagonal (A en el papaer)
-    MatrizHeptadiagonal A;
+    // Arrays globales de partículas (tamaño totalParticulas)
+    std::vector<float> posX, posY, posZ;
+    std::vector<float> velX, velY, velZ;
+    std::vector<float> nu;
+    std::vector<float> lambda;
+    std::vector<uint8_t> virt;    // Mejor uint8_t que std::vector<bool> (que es bitset)
+    std::vector<int> strandId;    // A qué mechón pertenece cada gid
+    std::vector<int> prevReal;    // Ya en índice GLOBAL (-1 si no existe)
+    std::vector<int> sigReal;     // Ya en índice GLOBAL (-1 si no existe)
 
+    // Muelles aplanados (con offset por mechón)
+    std::vector<int> muelleOffset;
+    std::vector<int> muelleIdxI, muelleIdxF; // Índices globales o locales
+    std::vector<float> muelleLReposo;
+    std::vector<float> muelleK;
 
-
-    std::vector<Vec3> getPositions() {
-        std::vector<Vec3> sol(particulas.size());
-
-        for (int i = 0; i < particulas.size(); ++i) {
-            sol[i] = particulas[i].X;
-        }
-        return sol;
-    }
+    // Sistema lineal de strandDynamicsIntegration (tamaño totalParticulas)
+    std::vector<float> bX, bY, bZ;
+    // Matriz heptadiagonal plana: 7 bloques Mat3 (o 63 floats SoA) por partícula
+    std::vector<Mat3> A; // tamaño totalParticulas * 7
 };
 
 struct CellCoord {
@@ -157,61 +180,80 @@ struct ParticleRef {
 //Hash map de proximidad espacial
 class GlobalSpatialHash {
 public:
-    // Se inicializa una sola vez pasando todos los mechones
-    void init(const std::vector<t_mechon>& mechones, float cellSize);
+    void init(const t_melena& melena, float cellSize);
 
-    void build(const std::vector<t_mechon>& mechones, float cellSize, bool ignorarVirtuales = true);
+    void build(const t_melena& melena, float cellSize, bool ignorarVirtuales = true);
+    void build(const t_melena& melena, bool ignorarVirtuales = true);
 
-    // Paso 11a: Mete las partículas de todos los mechones en la misma tabla
-    void build(const std::vector<t_mechon>& mechones, bool ignorarVirtuales = true);
-
-    // Paso 11b: Busca vecinos globales para la partícula (mechonIdx, localIdx)
-    void queryNeighbors(const std::vector<t_mechon>& mechones,
-                        int mechonIdx,
-                        int localIdx,
+    // Consulta directa por índice global gid (la más rápida con t_melena)
+    void queryNeighbors(const t_melena& melena,
+                        int selfGid,
                         float radius,
                         std::vector<int>& outGlobalNeighbors,
                         bool ignorarVirtuales = true) const;
 
-    // Helpers para convertir entre índice global y (mechón, partícula)
-    inline int toGlobalIndex(int mechonIdx, int localIdx) const {
-        return strandOffsets_[mechonIdx] + localIdx;
+    // Sobrecarga de conveniencia si aún pasas (mechonIdx, localIdx)
+    inline void queryNeighbors(const t_melena& melena,
+                               int mechonIdx,
+                               int localIdx,
+                               float radius,
+                               std::vector<int>& outGlobalNeighbors,
+                               bool ignorarVirtuales = true) const {
+        queryNeighbors(melena, toGlobalIndex(mechonIdx, localIdx), radius, outGlobalNeighbors, ignorarVirtuales);
     }
 
-    inline const ParticleRef& toRef(int globalIdx) const {
-        return refs_[globalIdx];
+    // Indexación transpuesta: gid = localIdx * numMechones + mechonIdx
+    inline int toGlobalIndex(int mechonIdx, int localIdx) const {
+        return localIdx * numMechones_ + mechonIdx;
     }
 
     inline int totalParticles() const {
-        return static_cast<int>(refs_.size());
+        return totalParticles_;
     }
 
 private:
+    static constexpr int CELL_KEY_BIAS = 1 << 20;
+    static constexpr uint64_t CELL_KEY_MASK = 0x1FFFFFull; // 21 bits por eje (±1 millón de celdas)
+
     float invCellSize_ = 1.0f;
-    std::size_t tableSize_ = 1;
-    std::size_t tableMask_ = 0;
-    std::vector<int> strandOffsets_;
-    std::vector<ParticleRef> refs_;
-    std::vector<int> head_;
-    std::vector<int> next_;
-    std::vector<CellCoord> cellCoords_;
-    std::vector<Vec3> cachedPos_;
+    int numMechones_ = 0;
+    int totalParticles_ = 0;
+    std::size_t tableSize_ = 2;
+    std::size_t tableMask_ = 1;
+
+    // Estructuras de Counting Sort (tamaño tableSize_ / tableSize_ + 1)
+    std::vector<int> cellCount_;
+    std::vector<int> cellStart_;   // Bucket b ocupa [cellStart_[b], cellStart_[b + 1])
+    std::vector<int> writeCursor_;
+
+    // Buffers intermedios de build() (tamaño totalParticles_)
+    std::vector<int> particleBucket_;
+    std::vector<uint64_t> particleKey_;
+
+    // Datos ordenados contiguamente por bucket en SoA (tamaño totalParticles_)
+    std::vector<int> sortedGid_;
+    std::vector<uint64_t> sortedKey_;
+    std::vector<float> sortedPosX_;
+    std::vector<float> sortedPosY_;
+    std::vector<float> sortedPosZ_;
 
     inline int coordToCell(float coord) const {
-        float scaled = coord * invCellSize_;
-        int xi = static_cast<int>(scaled);
+        const float scaled = coord * invCellSize_;
+        const int xi = static_cast<int>(scaled);
         return (scaled < static_cast<float>(xi)) ? (xi - 1) : xi;
     }
 
-    inline CellCoord toCell(const Vec3& p) const {
-        return { coordToCell(p.x), coordToCell(p.y), coordToCell(p.z) };
+    inline std::size_t hashCoords(int gx, int gy, int gz) const {
+        const uint32_t h = (static_cast<uint32_t>(gx) * 73856093u) ^
+                           (static_cast<uint32_t>(gy) * 19349663u) ^
+                           (static_cast<uint32_t>(gz) * 83492791u);
+        return static_cast<std::size_t>(h) & tableMask_;
     }
 
-    inline std::size_t hashCoords(int gx, int gy, int gz) const {
-        uint32_t h = (static_cast<uint32_t>(gx) * 73856093u) ^
-                     (static_cast<uint32_t>(gy) * 19349663u) ^
-                     (static_cast<uint32_t>(gz) * 83492791u);
-        return static_cast<std::size_t>(h) & tableMask_;
+    inline static uint64_t packCellKey(int gx, int gy, int gz) {
+        return ((static_cast<uint64_t>(gx + CELL_KEY_BIAS) & CELL_KEY_MASK) << 42) |
+               ((static_cast<uint64_t>(gy + CELL_KEY_BIAS) & CELL_KEY_MASK) << 21) |
+                (static_cast<uint64_t>(gz + CELL_KEY_BIAS) & CELL_KEY_MASK);
     }
 };
 

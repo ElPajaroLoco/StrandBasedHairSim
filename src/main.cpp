@@ -33,12 +33,12 @@ struct SimConfig {
 
 struct HairSystem {
     SimConfig config;
-    std::vector<t_mechon> mechones;
+    t_melena melena;
 
     // Inicialización (una sola vez al crear la escena)
-    float r0 = PARTICLE_RADIUS;          // Radio de partícula (ajusta según tu escala)
-    float h  = KERNEL_H;       // Radio de soporte del kernel
-    float cellSize = 1.5f * h;  // Tamaño de celda del paper
+    float r0 = PARTICLE_RADIUS;  // Radio de partícula (ajusta según tu escala)
+    float h  = KERNEL_H;         // Radio de soporte del kernel
+    float cellSize = 1.5f * h;   // Tamaño de celda del paper
 
     GlobalSpatialHash grid;
 
@@ -78,21 +78,23 @@ struct HairSystem {
         viento.direccion = Vec3(1.0f, 0.0f, 0.0f);
         viento.intensidad = 5.0f;
 
-
-
         collisionBuffer.clear();
 
-        mechones.clear();
-        mechones.resize(config.numMechones);
+        // Buffer temporal local para no depender de t_particula ni t_mechon
+        struct TempParticula {
+            Vec3 X;
+            float nu;
+            uint8_t virt;
+        };
 
-        for (int idxM = 0; idxM < config.numMechones; ++idxM) {
-            t_mechon& mechon = mechones[idxM];
-            int N = config.particulasPorMechon;
+        const int numMechones = config.numMechones;
+        const int N = config.particulasPorMechon;
+        const float dOffset = 0.25f * config.longitudSegmento;
 
-            mechon.muelles.clear();
-            mechon.longitudSegmentoReal = config.longitudSegmento;
+        std::vector<std::vector<TempParticula>> tempMechones(numMechones);
 
-            float uDist = (idxM + 0.5f) / static_cast<float>(config.numMechones);
+        for (int idxM = 0; idxM < numMechones; ++idxM) {
+            float uDist = (idxM + 0.5f) / static_cast<float>(numMechones);
             float phi = std::acos(1.0f - 0.65f * uDist);
             float theta = idxM * 2.39996323f;
 
@@ -111,20 +113,18 @@ struct HairSystem {
                 : normal;
 
             // 1. Generar partículas reales iniciales
-            std::vector<t_particula> reales(N);
+            std::vector<TempParticula> reales(N);
             for (int i = 0; i < N; ++i) {
                 reales[i].X = root + tangent * (i * config.longitudSegmento);
-                reales[i].V = Vec3(0.0f);
                 reales[i].nu = (i == 0) ? 0.0f : 10000.0f;
-                reales[i].virt = false;
+                reales[i].virt = 0;
             }
 
             // 2. Insertar partículas virtuales en tramos rectos
-            mechon.particulas.clear();
-            float dOffset = 0.25f * config.longitudSegmento;
-
+            auto& parts = tempMechones[idxM];
+            parts.reserve(2 * N);
             for (int k = 0; k < N; ++k) {
-                mechon.particulas.push_back(reales[k]);
+                parts.push_back(reales[k]);
 
                 if (k < N - 2) {
                     Vec3 eK  = reales[k + 1].X - reales[k].X;
@@ -135,80 +135,109 @@ struct HairSystem {
                         float uLen = glm::length(uVec);
                         Vec3 uUnit = (uLen > 1e-6f) ? (uVec / uLen) : Vec3(0.0f, 1.0f, 0.0f);
 
-                        t_particula pVirt;
+                        TempParticula pVirt;
                         pVirt.X = 0.5f * (reales[k].X + reales[k + 1].X) + dOffset * uUnit;
-                        pVirt.V = Vec3(0.0f);
                         pVirt.nu = 10000.0f;
-                        pVirt.virt = true;
-                        mechon.particulas.push_back(pVirt);
+                        pVirt.virt = 1;
+                        parts.push_back(pVirt);
                     }
                 }
             }
+        }
 
-            int M = static_cast<int>(mechon.particulas.size());
-            //mechon.m = M;
-            mechon.b.assign(M, Vec3(0.0f));
-            mechon.A.resize(M);
+        // Reservar t_melena con disposición por nivel / transpuesta: gid = p * numMechones + s
+        const int M = (numMechones > 0) ? static_cast<int>(tempMechones[0].size()) : 0;
+        const int totalParticulas = numMechones * M;
 
-            // Enlazar partículas reales consecutivas (saltando virtuales)
-            int ultimoReal = -1;
-            for (int i = 0; i < M; ++i) {
-                mechon.particulas[i].prevReal = -1;
-                mechon.particulas[i].sigReal = -1;
-                if (!mechon.particulas[i].virt) {
-                    if (ultimoReal >= 0) {
-                        mechon.particulas[ultimoReal].sigReal = i;
-                        mechon.particulas[i].prevReal = ultimoReal;
+        melena.numMechones = numMechones;
+        melena.particulasPorMechon = M;
+        melena.totalParticulas = totalParticulas;
+
+        melena.longitudSegmentoReal.assign(numMechones, config.longitudSegmento);
+
+        melena.posX.assign(totalParticulas, 0.0f);
+        melena.posY.assign(totalParticulas, 0.0f);
+        melena.posZ.assign(totalParticulas, 0.0f);
+        melena.velX.assign(totalParticulas, 0.0f);
+        melena.velY.assign(totalParticulas, 0.0f);
+        melena.velZ.assign(totalParticulas, 0.0f);
+        melena.nu.assign(totalParticulas, 0.0f);
+        melena.lambda.assign(totalParticulas, 0.0f);
+        melena.virt.assign(totalParticulas, 0);
+        melena.strandId.assign(totalParticulas, 0);
+        melena.prevReal.assign(totalParticulas, -1);
+        melena.sigReal.assign(totalParticulas, -1);
+
+        melena.bX.assign(totalParticulas, 0.0f);
+        melena.bY.assign(totalParticulas, 0.0f);
+        melena.bZ.assign(totalParticulas, 0.0f);
+        melena.A.assign(totalParticulas * 7, Mat3(0.0f));
+
+        melena.muelleOffset.assign(numMechones + 1, 0);
+        melena.muelleIdxI.clear();
+        melena.muelleIdxF.clear();
+        melena.muelleLReposo.clear();
+        melena.muelleK.clear();
+
+        auto gid = [numMechones](int p, int s) -> int {
+            return p * numMechones + s;
+        };
+
+        const float kBorde   = 20000.0f * 0.0001f; // 2.0f
+        const float kFlexion = 10000.0f * 0.0001f; // 1.0f
+        const float kTorsion = 10000.0f * 0.0001f; // 1.0f
+
+        for (int idxM = 0; idxM < numMechones; ++idxM) {
+            const auto& parts = tempMechones[idxM];
+            assert(static_cast<int>(parts.size()) == M);
+
+            // Volcar partículas en orden transpuesto y enlazar reales consecutivas en índice GLOBAL
+            int ultimoRealGid = -1;
+            for (int p = 0; p < M; ++p) {
+                int g = gid(p, idxM);
+                melena.posX[g] = parts[p].X.x;
+                melena.posY[g] = parts[p].X.y;
+                melena.posZ[g] = parts[p].X.z;
+                melena.nu[g] = parts[p].nu;
+                melena.virt[g] = parts[p].virt;
+                melena.strandId[g] = idxM;
+
+                if (!parts[p].virt) {
+                    if (ultimoRealGid >= 0) {
+                        melena.sigReal[ultimoRealGid] = g;
+                        melena.prevReal[g] = ultimoRealGid;
                     }
-                    ultimoReal = i;
+                    ultimoRealGid = g;
                 }
             }
 
-            // Rellenar vectores geométricos e, u y uUnitario
-            for (int i = 0; i < M - 1; ++i) {
-                Vec3 eVec = mechon.particulas[i + 1].X - mechon.particulas[i].X;
-                Vec3 uVec = calcularPerpendicularU(eVec);
-                float uLen = glm::length(uVec);
-                Vec3 uUnit = (uLen > 1e-6f) ? (uVec / uLen) : Vec3(0.0f, 1.0f, 0.0f);
+            // 3. Conectar muelles de Borde, Flexión y Torsión sin duplicados (índices locales 0..M-1)
+            const int inicioMuelles = static_cast<int>(melena.muelleIdxI.size());
+            melena.muelleOffset[idxM] = inicioMuelles;
 
-                //mechon.particulas[i].e = eVec;
-                //mechon.particulas[i].u = uVec;
-                //mechon.particulas[i].uUnitario = uUnit;
-            }
-
-            if (M >= 2) {
-                //mechon.particulas[M - 1].e = mechon.particulas[M - 2].e;
-                //mechon.particulas[M - 1].u = mechon.particulas[M - 2].u;
-                //mechon.particulas[M - 1].uUnitario = mechon.particulas[M - 2].uUnitario;
-            }
-
-            // 3. Conectar muelles de Borde, Flexión y Torsión sin duplicados
             auto agregarMuelle = [&](int idxI, int idxF, float kVal) {
                 if (idxI < 0 || idxF >= M) return;
-                for (auto& m : mechon.muelles) {
-                    if ((m.idxI == idxI && m.idxF == idxF) || (m.idxI == idxF && m.idxF == idxI)) {
-                        m.K += kVal;
+                for (size_t m = inicioMuelles; m < melena.muelleIdxI.size(); ++m) {
+                    if ((melena.muelleIdxI[m] == idxI && melena.muelleIdxF[m] == idxF) ||
+                        (melena.muelleIdxI[m] == idxF && melena.muelleIdxF[m] == idxI)) {
+                        melena.muelleK[m] += kVal;
                         return;
                     }
                 }
-                t_muelle muelle;
-                muelle.idxI = idxI;
-                muelle.idxF = idxF;
-                muelle.longitudReposo = glm::length(mechon.particulas[idxF].X - mechon.particulas[idxI].X);
-                muelle.K = kVal;
-                mechon.muelles.push_back(muelle);
+                melena.muelleIdxI.push_back(idxI);
+                melena.muelleIdxF.push_back(idxF);
+                melena.muelleLReposo.push_back(glm::length(parts[idxF].X - parts[idxI].X));
+                melena.muelleK.push_back(kVal);
             };
-
-            float kBorde   = 20000.0f * 0.0001f; // 2.0f
-            float kFlexion = 10000.0f * 0.0001f; // 1.0f
-            float kTorsion = 10000.0f * 0.0001f; // 1.0f
 
             for (int i = 0; i < M - 1; ++i) agregarMuelle(i, i + 1, kBorde);
             for (int i = 0; i < M - 2; ++i) agregarMuelle(i, i + 2, kFlexion);
             for (int i = 0; i < M - 3; ++i) agregarMuelle(i, i + 3, kTorsion);
+
+            melena.muelleOffset[idxM + 1] = static_cast<int>(melena.muelleIdxI.size());
         }
 
-        grid.init(mechones, 1.5f * h);
+        grid.init(melena, 1.5f * h);
         syncRenderBuffers();
     }
 
@@ -224,49 +253,52 @@ struct HairSystem {
     }
 
     // Separa particulas reales y virtuales, suavizando las hebras con Catmull-Rom
-        void syncRenderBuffers() {
-            renderLinePositions.clear();
-            renderLineIndices.clear();
-            renderVirtualPositions.clear();
+    void syncRenderBuffers() {
+        renderLinePositions.clear();
+        renderLineIndices.clear();
+        renderVirtualPositions.clear();
 
-            int subdiv = std::max(1, config.subdivRender);
-            std::vector<Vec3> reales;
+        int subdiv = std::max(1, config.subdivRender);
+        std::vector<Vec3> reales;
+        reales.reserve(melena.particulasPorMechon);
 
-            for (const auto& mechon : mechones) {
-                reales.clear();
-                for (const auto& p : mechon.particulas) {
-                    if (p.virt) {
-                        renderVirtualPositions.push_back(p.X);
-                    } else {
-                        reales.push_back(p.X);
-                    }
+        for (int s = 0; s < melena.numMechones; ++s) {
+            reales.clear();
+            for (int p = 0; p < melena.particulasPorMechon; ++p) {
+                int g = p * melena.numMechones + s;
+                Vec3 pos(melena.posX[g], melena.posY[g], melena.posZ[g]);
+                if (melena.virt[g]) {
+                    renderVirtualPositions.push_back(pos);
+                } else {
+                    reales.push_back(pos);
                 }
+            }
 
-                size_t n = reales.size();
-                if (n < 2) continue;
+            size_t n = reales.size();
+            if (n < 2) continue;
 
-                unsigned int prevIdx = static_cast<unsigned int>(renderLinePositions.size());
-                renderLinePositions.push_back(reales[0]);
+            unsigned int prevIdx = static_cast<unsigned int>(renderLinePositions.size());
+            renderLinePositions.push_back(reales[0]);
 
-                for (size_t i = 0; i + 1 < n; ++i) {
-                    const Vec3& p0 = (i > 0) ? reales[i - 1] : reales[0];
-                    const Vec3& p1 = reales[i];
-                    const Vec3& p2 = reales[i + 1];
-                    const Vec3& p3 = (i + 2 < n) ? reales[i + 2] : reales[n - 1];
+            for (size_t i = 0; i + 1 < n; ++i) {
+                const Vec3& p0 = (i > 0) ? reales[i - 1] : reales[0];
+                const Vec3& p1 = reales[i];
+                const Vec3& p2 = reales[i + 1];
+                const Vec3& p3 = (i + 2 < n) ? reales[i + 2] : reales[n - 1];
 
-                    for (int step = 1; step <= subdiv; ++step) {
-                        float t = static_cast<float>(step) / static_cast<float>(subdiv);
-                        Vec3 pos = (step == subdiv) ? p2 : catmullRom(p0, p1, p2, p3, t);
+                for (int step = 1; step <= subdiv; ++step) {
+                    float t = static_cast<float>(step) / static_cast<float>(subdiv);
+                    Vec3 pos = (step == subdiv) ? p2 : catmullRom(p0, p1, p2, p3, t);
 
-                        unsigned int currIdx = static_cast<unsigned int>(renderLinePositions.size());
-                        renderLinePositions.push_back(pos);
-                        renderLineIndices.push_back(prevIdx);
-                        renderLineIndices.push_back(currIdx);
-                        prevIdx = currIdx;
-                    }
+                    unsigned int currIdx = static_cast<unsigned int>(renderLinePositions.size());
+                    renderLinePositions.push_back(pos);
+                    renderLineIndices.push_back(prevIdx);
+                    renderLineIndices.push_back(currIdx);
+                    prevIdx = currIdx;
                 }
             }
         }
+    }
 
     void stepSimulation(float dt, float time) {
         (void)time;
@@ -274,10 +306,9 @@ struct HairSystem {
         cols.push_back({ cabeza.activo, cabeza.centro, cabeza.velocidad, cabeza.radio, 0.4f });
         cols.push_back({ objetoColision.activo, objetoColision.centro, objetoColision.velocidad, objetoColision.radio, 0.35f });
 
-        simulacion(mechones, config.numMechones, config.particulasPorMechon, dt, grid, viento.obtenerVector(), cols, collisionBuffer);
+        simulacion(melena, dt, grid, viento.obtenerVector(), cols, collisionBuffer);
     }
 };
-
 struct OrbitCamera {
     float yaw = 0.0f;
     float pitch = 0.25f;

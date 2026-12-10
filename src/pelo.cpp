@@ -746,107 +746,147 @@ void strandDynamicsIntegration(const float &dt, t_mechon &mechon, const Vec3 &fu
     }
 }
 
-void GlobalSpatialHash::init(const std::vector<t_mechon>& mechones, float cellSize) {
+void GlobalSpatialHash::init(const t_melena& melena, float cellSize) {
     invCellSize_ = 1.0f / cellSize;
-    strandOffsets_.resize(mechones.size());
-    refs_.clear();
+    numMechones_ = melena.numMechones;
+    totalParticles_ = melena.totalParticulas;
 
-    int totalParticles = 0;
-    for (int s = 0; s < static_cast<int>(mechones.size()); ++s) {
-        strandOffsets_[s] = totalParticles;
-        const auto& parts = mechones[s].particulas;
-        for (int p = 0; p < static_cast<int>(parts.size()); ++p) {
-            refs_.push_back({s, p});
-            totalParticles++;
-        }
-    }
-
-    // Potencia de 2 >= 2 * totalParticles para usar máscara de bits
-    std::size_t minSize = std::max<std::size_t>(2, static_cast<std::size_t>(totalParticles) * 2);
+    // Potencia de 2 >= 2 * totalParticles_ para sustituir '%' por '& tableMask_'
+    const std::size_t minSize = std::max<std::size_t>(2, static_cast<std::size_t>(totalParticles_) * 2);
     tableSize_ = 1;
     while (tableSize_ < minSize) tableSize_ <<= 1;
     tableMask_ = tableSize_ - 1;
 
-    head_.assign(tableSize_, -1);
-    next_.resize(totalParticles);
-    cellCoords_.resize(totalParticles);
-    cachedPos_.resize(totalParticles);
+    cellCount_.resize(tableSize_);
+    cellStart_.resize(tableSize_ + 1);
+    writeCursor_.resize(tableSize_);
+
+    particleBucket_.resize(totalParticles_);
+    particleKey_.resize(totalParticles_);
+
+    sortedGid_.resize(totalParticles_);
+    sortedKey_.resize(totalParticles_);
+    sortedPosX_.resize(totalParticles_);
+    sortedPosY_.resize(totalParticles_);
+    sortedPosZ_.resize(totalParticles_);
 }
 
-void GlobalSpatialHash::build(const std::vector<t_mechon>& mechones, float cellSize, bool ignorarVirtuales) {
+void GlobalSpatialHash::build(const t_melena& melena, float cellSize, bool ignorarVirtuales) {
     invCellSize_ = 1.0f / cellSize;
-    build(mechones, ignorarVirtuales);
+    build(melena, ignorarVirtuales);
 }
 
-void GlobalSpatialHash::build(const std::vector<t_mechon>& mechones, bool ignorarVirtuales) {
-{
-    ZoneScopedN("BuildGSH")
-    std::fill(head_.begin(), head_.end(), -1);
+void GlobalSpatialHash::build(const t_melena& melena, bool ignorarVirtuales) {
+    ZoneScopedN("BuildGSH");
 
-    int gid = 0;
-    for (int s = 0; s < static_cast<int>(mechones.size()); ++s) {
-        const auto& parts = mechones[s].particulas;
-        for (int p = 0; p < static_cast<int>(parts.size()); ++p, ++gid) {
-            if (ignorarVirtuales && parts[p].virt) continue;
+    std::fill(cellCount_.begin(), cellCount_.end(), 0);
 
-            const Vec3& pos = parts[p].X;
-            cachedPos_[gid] = pos; // Copia contigua para queryNeighbors
+    const float* px = melena.posX.data();
+    const float* py = melena.posY.data();
+    const float* pz = melena.posZ.data();
+    const uint8_t* virt = melena.virt.data();
 
-            CellCoord c = toCell(pos);
-            cellCoords_[gid] = c;
-
-            std::size_t bucket = hashCoords(c.x, c.y, c.z);
-            next_[gid] = head_[bucket];
-            head_[bucket] = gid;
+    // Paso 1: Calcular celda, clave 64-bit, hash e histograma (lectura lineal 100% secuencial)
+    for (int gid = 0; gid < totalParticles_; ++gid) {
+        if (ignorarVirtuales && virt[gid]) {
+            particleBucket_[gid] = -1;
+            continue;
         }
+
+        const int gx = coordToCell(px[gid]);
+        const int gy = coordToCell(py[gid]);
+        const int gz = coordToCell(pz[gid]);
+
+        const int bucket = static_cast<int>(hashCoords(gx, gy, gz));
+        particleBucket_[gid] = bucket;
+        particleKey_[gid] = packCellKey(gx, gy, gz);
+        cellCount_[bucket]++;
+    }
+
+    // Paso 2: Exclusive Prefix Sum -> inicio de cada bucket
+    int offset = 0;
+    for (std::size_t b = 0; b < tableSize_; ++b) {
+        cellStart_[b] = offset;
+        writeCursor_[b] = offset;
+        offset += cellCount_[b];
+    }
+    cellStart_[tableSize_] = offset;
+
+    // Paso 3: Scatter -> dejar cada bucket contiguo en memoria (SoA)
+    for (int gid = 0; gid < totalParticles_; ++gid) {
+        const int bucket = particleBucket_[gid];
+        if (bucket < 0) continue;
+
+        const int dst = writeCursor_[bucket]++;
+        sortedGid_[dst]  = gid;
+        sortedKey_[dst]  = particleKey_[gid];
+        sortedPosX_[dst] = px[gid];
+        sortedPosY_[dst] = py[gid];
+        sortedPosZ_[dst] = pz[gid];
     }
 }
-}
 
-void GlobalSpatialHash::queryNeighbors(const std::vector<t_mechon>& mechones,
-                                       int mechonIdx,
-                                       int localIdx,
+void GlobalSpatialHash::queryNeighbors(const t_melena& melena,
+                                       int selfGid,
                                        float radius,
                                        std::vector<int>& outGlobalNeighbors,
                                        bool ignorarVirtuales) const {
-{
-    ZoneScopedN("QueryNeighbors")
+    ZoneScopedN("QueryNeighbors");
     outGlobalNeighbors.clear();
 
-    const t_particula& self = mechones[mechonIdx].particulas[localIdx];
-    if (ignorarVirtuales && self.virt) return;
+    if (ignorarVirtuales && melena.virt[selfGid]) return;
 
-    const int selfGid = toGlobalIndex(mechonIdx, localIdx);
-    const Vec3 p = cachedPos_[selfGid];
+    const float px = melena.posX[selfGid];
+    const float py = melena.posY[selfGid];
+    const float pz = melena.posZ[selfGid];
     const float radiusSq = radius * radius;
 
-    const int minX = coordToCell(p.x - radius), maxX = coordToCell(p.x + radius);
-    const int minY = coordToCell(p.y - radius), maxY = coordToCell(p.y + radius);
-    const int minZ = coordToCell(p.z - radius), maxZ = coordToCell(p.z + radius);
+    const int minX = coordToCell(px - radius), maxX = coordToCell(px + radius);
+    const int minY = coordToCell(py - radius), maxY = coordToCell(py + radius);
+    const int minZ = coordToCell(pz - radius), maxZ = coordToCell(pz + radius);
+
+    const int* cellStart = cellStart_.data();
+    const int* sortedGid = sortedGid_.data();
+    const uint64_t* sortedKey = sortedKey_.data();
+    const float* sx = sortedPosX_.data();
+    const float* sy = sortedPosY_.data();
+    const float* sz = sortedPosZ_.data();
 
     for (int gx = minX; gx <= maxX; ++gx) {
+        const uint32_t hx = static_cast<uint32_t>(gx) * 73856093u;
+        const uint64_t kx = (static_cast<uint64_t>(gx + CELL_KEY_BIAS) & CELL_KEY_MASK) << 42;
+
         for (int gy = minY; gy <= maxY; ++gy) {
+            const uint32_t hxy = hx ^ (static_cast<uint32_t>(gy) * 19349663u);
+            const uint64_t kxy = kx | ((static_cast<uint64_t>(gy + CELL_KEY_BIAS) & CELL_KEY_MASK) << 21);
+
             for (int gz = minZ; gz <= maxZ; ++gz) {
-                const std::size_t bucket = hashCoords(gx, gy, gz);
+                const std::size_t bucket =
+                    static_cast<std::size_t>(hxy ^ (static_cast<uint32_t>(gz) * 83492791u)) & tableMask_;
 
-                for (int j = head_[bucket]; j != -1; j = next_[j]) {
-                    if (j == selfGid) continue;
+                const int start = cellStart[bucket];
+                const int end   = cellStart[bucket + 1];
+                if (start == end) continue; // Bucket vacío: evita calcular clave y entrar al bucle
 
-                    const CellCoord& cj = cellCoords_[j];
-                    if (cj.x != gx || cj.y != gy || cj.z != gz) continue;
+                const uint64_t targetKey =
+                    kxy | (static_cast<uint64_t>(gz + CELL_KEY_BIAS) & CELL_KEY_MASK);
 
-                    // Lectura directa en caché plana, sin tocar mechones[]
-                    const Vec3& pj = cachedPos_[j];
-                    const float dx = p.x - pj.x;
-                    const float dy = p.y - pj.y;
-                    const float dz = p.z - pj.z;
+                // Recorrido 100% secuencial en memoria, sin pointer chasing
+                for (int k = start; k < end; ++k) {
+                    if (sortedKey[k] != targetKey) continue;
+
+                    const float dx = px - sx[k];
+                    const float dy = py - sy[k];
+                    const float dz = pz - sz[k];
 
                     if (dx * dx + dy * dy + dz * dz < radiusSq) {
-                        outGlobalNeighbors.push_back(j);
+                        const int j = sortedGid[k];
+                        if (j != selfGid) {
+                            outGlobalNeighbors.push_back(j);
+                        }
                     }
                 }
             }
         }
     }
-}
 }
