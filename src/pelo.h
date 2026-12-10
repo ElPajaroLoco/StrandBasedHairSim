@@ -160,6 +160,8 @@ public:
     // Se inicializa una sola vez pasando todos los mechones
     void init(const std::vector<t_mechon>& mechones, float cellSize);
 
+    void build(const std::vector<t_mechon>& mechones, float cellSize, bool ignorarVirtuales = true);
+
     // Paso 11a: Mete las partículas de todos los mechones en la misma tabla
     void build(const std::vector<t_mechon>& mechones, bool ignorarVirtuales = true);
 
@@ -187,14 +189,18 @@ public:
 private:
     float invCellSize_ = 1.0f;
     std::size_t tableSize_ = 1;
+    std::size_t tableMask_ = 0;
     std::vector<int> strandOffsets_;
     std::vector<ParticleRef> refs_;
     std::vector<int> head_;
     std::vector<int> next_;
     std::vector<CellCoord> cellCoords_;
+    std::vector<Vec3> cachedPos_;
 
     inline int coordToCell(float coord) const {
-        return static_cast<int>(std::floor(coord * invCellSize_));
+        float scaled = coord * invCellSize_;
+        int xi = static_cast<int>(scaled);
+        return (scaled < static_cast<float>(xi)) ? (xi - 1) : xi;
     }
 
     inline CellCoord toCell(const Vec3& p) const {
@@ -205,7 +211,7 @@ private:
         uint32_t h = (static_cast<uint32_t>(gx) * 73856093u) ^
                      (static_cast<uint32_t>(gy) * 19349663u) ^
                      (static_cast<uint32_t>(gz) * 83492791u);
-        return static_cast<std::size_t>(h) % tableSize_;
+        return static_cast<std::size_t>(h) & tableMask_;
     }
 };
 

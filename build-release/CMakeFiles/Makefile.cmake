@@ -47,6 +47,7 @@ set(CMAKE_MAKEFILE_DEPENDS
   "C:/Program Files/CMake/share/cmake-4.4/Modules/FetchContent.cmake"
   "C:/Program Files/CMake/share/cmake-4.4/Modules/FetchContent/CMakeLists.cmake.in"
   "C:/Program Files/CMake/share/cmake-4.4/Modules/FindGit.cmake"
+  "C:/Program Files/CMake/share/cmake-4.4/Modules/FindOpenGL.cmake"
   "C:/Program Files/CMake/share/cmake-4.4/Modules/FindPackageHandleStandardArgs.cmake"
   "C:/Program Files/CMake/share/cmake-4.4/Modules/FindPackageMessage.cmake"
   "C:/Program Files/CMake/share/cmake-4.4/Modules/FindThreads.cmake"

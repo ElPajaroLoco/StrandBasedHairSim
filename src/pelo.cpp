@@ -125,7 +125,6 @@ void paso14_19(std::vector<t_mechon> &mechon,
     ZoneScopedN("Pasos14-19")
     const float r0 = PARTICLE_RADIUS;
     const float h = KERNEL_H;
-    const float rCol = 3.0f * h;
     const float muPelo = 0.25f;
     const int numMechones = static_cast<int>(mechon.size());
     std::vector<std::vector<Vec3>> vPrev(numMechones);
@@ -167,7 +166,7 @@ void paso14_19(std::vector<t_mechon> &mechon,
                 Vec3 n;
                 distanciaSegmentos(p1.X, p2.X, mechon[sB].particulas[j].X, mechon[sB].particulas[jNext].X, s, t, n, d);
 
-                if (d >= rCol) {
+                if (d >= h) {
                     parejas[idx] = parejas.back();
                     parejas.pop_back();
                 }
@@ -175,8 +174,8 @@ void paso14_19(std::vector<t_mechon> &mechon,
 
             // Paso 14.B — Añadir nuevos segmentos reales cercanos desde la rejilla espacial
             if (static_cast<int>(parejas.size()) < MAX_COLS) {
-                grid.queryNeighbors(mechon, sA, i, rCol, vecinos1, true);
-                grid.queryNeighbors(mechon, sA, iNext, rCol, vecinos2, true);
+                grid.queryNeighbors(mechon, sA, i, h, vecinos1, true);
+                grid.queryNeighbors(mechon, sA, iNext, h, vecinos2, true);
                 vecinos1.insert(vecinos1.end(), vecinos2.begin(), vecinos2.end());
 
                 auto intentarAgregar = [&](int sB, int j) {
@@ -193,7 +192,7 @@ void paso14_19(std::vector<t_mechon> &mechon,
                     Vec3 n;
                     distanciaSegmentos(p1.X, p2.X, mechon[sB].particulas[j].X, mechon[sB].particulas[jNext].X, s, t, n, d);
 
-                    if (d < rCol) {
+                    if (d < h) {
                         parejas.push_back({sB, j});
                     }
                 };
@@ -762,10 +761,21 @@ void GlobalSpatialHash::init(const std::vector<t_mechon>& mechones, float cellSi
         }
     }
 
-    tableSize_ = std::max<std::size_t>(1, static_cast<std::size_t>(totalParticles) * 2);
+    // Potencia de 2 >= 2 * totalParticles para usar máscara de bits
+    std::size_t minSize = std::max<std::size_t>(2, static_cast<std::size_t>(totalParticles) * 2);
+    tableSize_ = 1;
+    while (tableSize_ < minSize) tableSize_ <<= 1;
+    tableMask_ = tableSize_ - 1;
+
     head_.assign(tableSize_, -1);
-    next_.assign(totalParticles, -1);
+    next_.resize(totalParticles);
     cellCoords_.resize(totalParticles);
+    cachedPos_.resize(totalParticles);
+}
+
+void GlobalSpatialHash::build(const std::vector<t_mechon>& mechones, float cellSize, bool ignorarVirtuales) {
+    invCellSize_ = 1.0f / cellSize;
+    build(mechones, ignorarVirtuales);
 }
 
 void GlobalSpatialHash::build(const std::vector<t_mechon>& mechones, bool ignorarVirtuales) {
@@ -779,7 +789,10 @@ void GlobalSpatialHash::build(const std::vector<t_mechon>& mechones, bool ignora
         for (int p = 0; p < static_cast<int>(parts.size()); ++p, ++gid) {
             if (ignorarVirtuales && parts[p].virt) continue;
 
-            CellCoord c = toCell(parts[p].X);
+            const Vec3& pos = parts[p].X;
+            cachedPos_[gid] = pos; // Copia contigua para queryNeighbors
+
+            CellCoord c = toCell(pos);
             cellCoords_[gid] = c;
 
             std::size_t bucket = hashCoords(c.x, c.y, c.z);
@@ -804,17 +817,17 @@ void GlobalSpatialHash::queryNeighbors(const std::vector<t_mechon>& mechones,
     if (ignorarVirtuales && self.virt) return;
 
     const int selfGid = toGlobalIndex(mechonIdx, localIdx);
-    const Vec3& p = self.X;
+    const Vec3 p = cachedPos_[selfGid];
     const float radiusSq = radius * radius;
 
-    int minX = coordToCell(p.x - radius), maxX = coordToCell(p.x + radius);
-    int minY = coordToCell(p.y - radius), maxY = coordToCell(p.y + radius);
-    int minZ = coordToCell(p.z - radius), maxZ = coordToCell(p.z + radius);
+    const int minX = coordToCell(p.x - radius), maxX = coordToCell(p.x + radius);
+    const int minY = coordToCell(p.y - radius), maxY = coordToCell(p.y + radius);
+    const int minZ = coordToCell(p.z - radius), maxZ = coordToCell(p.z + radius);
 
     for (int gx = minX; gx <= maxX; ++gx) {
         for (int gy = minY; gy <= maxY; ++gy) {
             for (int gz = minZ; gz <= maxZ; ++gz) {
-                std::size_t bucket = hashCoords(gx, gy, gz);
+                const std::size_t bucket = hashCoords(gx, gy, gz);
 
                 for (int j = head_[bucket]; j != -1; j = next_[j]) {
                     if (j == selfGid) continue;
@@ -822,14 +835,11 @@ void GlobalSpatialHash::queryNeighbors(const std::vector<t_mechon>& mechones,
                     const CellCoord& cj = cellCoords_[j];
                     if (cj.x != gx || cj.y != gy || cj.z != gz) continue;
 
-                    const ParticleRef& refJ = refs_[j];
-                    const t_particula& partJ = mechones[refJ.strandIdx].particulas[refJ.localIdx];
-                    if (ignorarVirtuales && partJ.virt) continue;
-
-                    const Vec3& pj = partJ.X;
-                    float dx = p.x - pj.x;
-                    float dy = p.y - pj.y;
-                    float dz = p.z - pj.z;
+                    // Lectura directa en caché plana, sin tocar mechones[]
+                    const Vec3& pj = cachedPos_[j];
+                    const float dx = p.x - pj.x;
+                    const float dy = p.y - pj.y;
+                    const float dz = p.z - pj.z;
 
                     if (dx * dx + dy * dy + dz * dz < radiusSq) {
                         outGlobalNeighbors.push_back(j);
