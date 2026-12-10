@@ -115,6 +115,7 @@ HairSimVisualizer.exe: CMakeFiles/HairSimVisualizer.dir/build.make
 HairSimVisualizer.exe: _deps/glfw-build/src/libglfw3.a
 HairSimVisualizer.exe: _deps/glm-build/glm/libglm.a
 HairSimVisualizer.exe: libglad.a
+HairSimVisualizer.exe: _deps/tracy-build/libTracyClient.a
 HairSimVisualizer.exe: CMakeFiles/HairSimVisualizer.dir/linkLibs.rsp
 HairSimVisualizer.exe: CMakeFiles/HairSimVisualizer.dir/objects1.rsp
 HairSimVisualizer.exe: CMakeFiles/HairSimVisualizer.dir/link.txt

@@ -7,6 +7,18 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 include(FetchContent)
 
+# Opciones de Tracy antes de declarar FetchContent
+option(TRACY_ENABLE "Activar Tracy Profiler" ON)
+option(TRACY_ON_DEMAND "Solo capturar cuando la GUI se conecte" ON)
+
+FetchContent_Declare(
+    tracy
+    GIT_REPOSITORY https://github.com/wolfpld/tracy.git
+    GIT_TAG v0.15.0
+    GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(tracy)
+
 # 1. Descargar GLFW automáticamente
 FetchContent_Declare(
     glfw
@@ -41,20 +53,25 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     glm::glm
     glad
     opengl32
+    Tracy::TracyClient
 )
 
-# Activar optimizaciones en Release (clave para medir FPS reales en CPU)
+if(MINGW)
+    target_link_libraries(${PROJECT_NAME} PRIVATE ws2_32 dbghelp)
+endif()
+
+# Activar optimizaciones en Release y RelWithDebInfo
 if(MSVC)
     target_compile_options(${PROJECT_NAME} PRIVATE
-        $<$<CONFIG:Release>:/O2 /arch:AVX2>
+        $<$<OR:$<CONFIG:Release>,$<CONFIG:RelWithDebInfo>>:/O2 /arch:AVX2>
     )
 else()
     target_compile_options(${PROJECT_NAME} PRIVATE
-        $<$<CONFIG:Release>:-O3 -march=native>
+        $<$<OR:$<CONFIG:Release>,$<CONFIG:RelWithDebInfo>>:-O3 -march=native>
     )
 endif()
 
-# Desactivar asserts y código de depuración en Release
+# Desactivar asserts y código de depuración en Release y RelWithDebInfo
 target_compile_definitions(${PROJECT_NAME} PRIVATE
-    $<$<CONFIG:Release>:NDEBUG>
+    $<$<OR:$<CONFIG:Release>,$<CONFIG:RelWithDebInfo>>:NDEBUG>
 )

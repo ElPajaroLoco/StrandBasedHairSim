@@ -86,7 +86,7 @@ rebuild_cache/fast: rebuild_cache
 
 # Special rule for the target list_install_components
 list_install_components:
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Available install components are: \"Unspecified\""
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Available install components are: \"Unspecified\" \"lib\""
 .PHONY : list_install_components
 
 # Special rule for the target list_install_components
@@ -185,6 +185,19 @@ HairSimVisualizer: cmake_check_build_system
 HairSimVisualizer/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\HairSimVisualizer.dir\build.make CMakeFiles/HairSimVisualizer.dir/build
 .PHONY : HairSimVisualizer/fast
+
+#=============================================================================
+# Target rules for targets named TracyClient
+
+# Build rule for target.
+TracyClient: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 TracyClient
+.PHONY : TracyClient
+
+# fast build rule for target.
+TracyClient/fast:
+	$(MAKE) $(MAKESILENT) -f _deps\tracy-build\CMakeFiles\TracyClient.dir\build.make _deps/tracy-build/CMakeFiles/TracyClient.dir/build
+.PHONY : TracyClient/fast
 
 #=============================================================================
 # Target rules for targets named uninstall
@@ -325,6 +338,7 @@ help:
 	@echo ... uninstall
 	@echo ... update_mappings
 	@echo ... HairSimVisualizer
+	@echo ... TracyClient
 	@echo ... glad
 	@echo ... glfw
 	@echo ... glm

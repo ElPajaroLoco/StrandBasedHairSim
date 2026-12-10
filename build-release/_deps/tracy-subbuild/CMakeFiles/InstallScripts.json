@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/HairSim/build-release/_deps/tracy-subbuild/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

@@ -19,7 +19,12 @@ set(CMAKE_MAKEFILE_DEPENDS
   "_deps/glfw-src/src/CMakeLists.txt"
   "_deps/glm-src/CMakeLists.txt"
   "_deps/glm-src/glm/CMakeLists.txt"
+  "_deps/tracy-src/CMakeLists.txt"
+  "_deps/tracy-src/Config.cmake.in"
+  "_deps/tracy-src/cmake/options.cmake"
+  "_deps/tracy-src/cmake/version.cmake"
   "C:/Program Files/CMake/share/cmake-4.4/Modules/BasicConfigVersion-SameMajorVersion.cmake.in"
+  "C:/Program Files/CMake/share/cmake-4.4/Modules/BasicConfigVersion-SameMinorVersion.cmake.in"
   "C:/Program Files/CMake/share/cmake-4.4/Modules/CMakeCInformation.cmake"
   "C:/Program Files/CMake/share/cmake-4.4/Modules/CMakeCXXInformation.cmake"
   "C:/Program Files/CMake/share/cmake-4.4/Modules/CMakeCommonLanguageInclude.cmake"
@@ -78,9 +83,14 @@ set(CMAKE_MAKEFILE_OUTPUTS
 
 # Byproducts of CMake generate step:
 set(CMAKE_MAKEFILE_PRODUCTS
+  "_deps/tracy-subbuild/CMakeLists.txt"
   "_deps/glfw-subbuild/CMakeLists.txt"
   "_deps/glm-subbuild/CMakeLists.txt"
   "CMakeFiles/CMakeDirectoryInformation.cmake"
+  "_deps/tracy-build/TracyConfig.cmake"
+  "_deps/tracy-build/TracyConfigVersion.cmake"
+  "_deps/tracy-build/.gitignore"
+  "_deps/tracy-build/CMakeFiles/CMakeDirectoryInformation.cmake"
   "_deps/glfw-build/src/glfw3Config.cmake"
   "_deps/glfw-build/src/glfw3ConfigVersion.cmake"
   "_deps/glfw-build/cmake_uninstall.cmake"
@@ -95,6 +105,7 @@ set(CMAKE_MAKEFILE_PRODUCTS
 set(CMAKE_DEPEND_INFO_FILES
   "CMakeFiles/glad.dir/DependInfo.cmake"
   "CMakeFiles/HairSimVisualizer.dir/DependInfo.cmake"
+  "_deps/tracy-build/CMakeFiles/TracyClient.dir/DependInfo.cmake"
   "_deps/glfw-build/CMakeFiles/uninstall.dir/DependInfo.cmake"
   "_deps/glfw-build/src/CMakeFiles/glfw.dir/DependInfo.cmake"
   "_deps/glfw-build/src/CMakeFiles/update_mappings.dir/DependInfo.cmake"

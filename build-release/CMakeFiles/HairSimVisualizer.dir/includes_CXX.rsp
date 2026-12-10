@@ -1,1 +1,1 @@
--I"C:/HairSim/build-release/_deps/glfw-src/include" -I"C:/HairSim/build-release/_deps/glm-src" -IC:/HairSim/external/glad/include
+-I"C:/HairSim/build-release/_deps/glfw-src/include" -I"C:/HairSim/build-release/_deps/glm-src" -IC:/HairSim/external/glad/include -isystem "C:/HairSim/build-release/_deps/tracy-src/public"

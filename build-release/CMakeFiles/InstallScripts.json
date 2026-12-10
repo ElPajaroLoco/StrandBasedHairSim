@@ -2,6 +2,7 @@
 	"InstallScripts" : 
 	[
 		"C:/HairSim/build-release/cmake_install.cmake",
+		"C:/HairSim/build-release/_deps/tracy-build/cmake_install.cmake",
 		"C:/HairSim/build-release/_deps/glfw-build/cmake_install.cmake",
 		"C:/HairSim/build-release/_deps/glfw-build/src/cmake_install.cmake",
 		"C:/HairSim/build-release/_deps/glm-build/cmake_install.cmake",

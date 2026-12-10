@@ -6,6 +6,13 @@ C:/HairSim/build-release/CMakeFiles/list_install_components.dir
 C:/HairSim/build-release/CMakeFiles/install.dir
 C:/HairSim/build-release/CMakeFiles/install/local.dir
 C:/HairSim/build-release/CMakeFiles/install/strip.dir
+C:/HairSim/build-release/_deps/tracy-build/CMakeFiles/TracyClient.dir
+C:/HairSim/build-release/_deps/tracy-build/CMakeFiles/edit_cache.dir
+C:/HairSim/build-release/_deps/tracy-build/CMakeFiles/rebuild_cache.dir
+C:/HairSim/build-release/_deps/tracy-build/CMakeFiles/list_install_components.dir
+C:/HairSim/build-release/_deps/tracy-build/CMakeFiles/install.dir
+C:/HairSim/build-release/_deps/tracy-build/CMakeFiles/install/local.dir
+C:/HairSim/build-release/_deps/tracy-build/CMakeFiles/install/strip.dir
 C:/HairSim/build-release/_deps/glfw-build/CMakeFiles/uninstall.dir
 C:/HairSim/build-release/_deps/glfw-build/CMakeFiles/edit_cache.dir
 C:/HairSim/build-release/_deps/glfw-build/CMakeFiles/rebuild_cache.dir

@@ -1,65 +1,20 @@
 CMakeFiles/HairSimVisualizer.dir/src/pelo.cpp.obj: \
  C:\HairSim\src\pelo.cpp C:\HairSim\src\pelo.h \
- C:/HairSim/build-release/_deps/glm-src/glm/ext/matrix_transform.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/gtc/constants.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/ext/scalar_constants.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/setup.hpp \
- C:/msys64/ucrt64/include/c++/16.2.0/cassert \
+ C:/msys64/ucrt64/include/c++/16.2.0/array \
+ C:/msys64/ucrt64/include/c++/16.2.0/compare \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/version.h \
  C:/msys64/ucrt64/include/c++/16.2.0/x86_64-w64-mingw32/bits/c++config.h \
  C:/msys64/ucrt64/include/c++/16.2.0/x86_64-w64-mingw32/bits/os_defines.h \
  C:/msys64/ucrt64/include/c++/16.2.0/x86_64-w64-mingw32/bits/cpu_defines.h \
  C:/msys64/ucrt64/include/c++/16.2.0/pstl/pstl_config.h \
- C:/msys64/ucrt64/include/assert.h C:/msys64/ucrt64/include/corecrt.h \
- C:/msys64/ucrt64/include/_mingw.h C:/msys64/ucrt64/include/_mingw_mac.h \
- C:/msys64/ucrt64/include/vadefs.h \
- C:/msys64/ucrt64/include/c++/16.2.0/cstddef \
- C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stddef.h \
- C:/msys64/ucrt64/include/stddef.h \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/version.h \
- C:/HairSim/build-release/_deps/glm-src/glm/simd/platform.h \
- C:/msys64/ucrt64/include/c++/16.2.0/cstdint \
- C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stdint.h \
- C:/msys64/ucrt64/include/stdint.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/initializer_list \
  C:/msys64/ucrt64/include/c++/16.2.0/type_traits \
- C:/HairSim/build-release/_deps/glm-src/glm/ext/scalar_constants.inl \
- C:/msys64/ucrt64/include/c++/16.2.0/limits \
- C:/HairSim/build-release/_deps/glm-src/glm/gtc/constants.inl \
- C:/HairSim/build-release/_deps/glm-src/glm/geometric.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/type_vec3.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/qualifier.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/setup.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/type_vec3.inl \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/compute_vector_relational.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/func_geometric.inl \
- C:/HairSim/build-release/_deps/glm-src/glm/exponential.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/type_vec1.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/type_vec1.inl \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/type_vec2.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/type_vec2.inl \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/type_vec4.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/type_vec4.inl \
- C:/msys64/ucrt64/include/c++/16.2.0/cmath \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/requires_hosted.h \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/cpp_type_traits.h \
- C:/msys64/ucrt64/include/c++/16.2.0/ext/type_traits.h \
- C:/msys64/ucrt64/include/math.h \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/std_abs.h \
- C:/msys64/ucrt64/include/stdlib.h \
- C:/msys64/ucrt64/include/corecrt_malloc.h \
- C:/msys64/ucrt64/include/corecrt_wstdlib.h \
- C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/limits.h \
- C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/syslimits.h \
- C:/msys64/ucrt64/include/limits.h \
- C:/msys64/ucrt64/include/_mingw_process.h \
- C:/msys64/ucrt64/include/malloc.h \
- C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/mm_malloc.h \
- C:/msys64/ucrt64/include/c++/16.2.0/stdlib.h \
- C:/msys64/ucrt64/include/errno.h \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/specfun.h \
  C:/msys64/ucrt64/include/c++/16.2.0/bits/stdexcept_throw.h \
  C:/msys64/ucrt64/include/c++/16.2.0/bits/exception_defines.h \
  C:/msys64/ucrt64/include/c++/16.2.0/bits/stdexcept_throwfwd.h \
  C:/msys64/ucrt64/include/c++/16.2.0/bits/stl_algobase.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/cpp_type_traits.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/ext/type_traits.h \
  C:/msys64/ucrt64/include/c++/16.2.0/ext/numeric_traits.h \
  C:/msys64/ucrt64/include/c++/16.2.0/bits/stl_pair.h \
  C:/msys64/ucrt64/include/c++/16.2.0/bits/move.h \
@@ -76,6 +31,26 @@ CMakeFiles/HairSimVisualizer.dir/src/pelo.cpp.obj: \
  C:/msys64/ucrt64/include/c++/16.2.0/backward/binders.h \
  C:/msys64/ucrt64/include/c++/16.2.0/bit \
  C:/msys64/ucrt64/include/c++/16.2.0/concepts \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/range_access.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/cmath \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/requires_hosted.h \
+ C:/msys64/ucrt64/include/math.h C:/msys64/ucrt64/include/corecrt.h \
+ C:/msys64/ucrt64/include/_mingw.h C:/msys64/ucrt64/include/_mingw_mac.h \
+ C:/msys64/ucrt64/include/vadefs.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/std_abs.h \
+ C:/msys64/ucrt64/include/stdlib.h \
+ C:/msys64/ucrt64/include/corecrt_malloc.h \
+ C:/msys64/ucrt64/include/corecrt_wstdlib.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/limits.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/syslimits.h \
+ C:/msys64/ucrt64/include/limits.h \
+ C:/msys64/ucrt64/include/_mingw_process.h \
+ C:/msys64/ucrt64/include/malloc.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/mm_malloc.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/stdlib.h \
+ C:/msys64/ucrt64/include/errno.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/specfun.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/limits \
  C:/msys64/ucrt64/include/c++/16.2.0/tr1/gamma.tcc \
  C:/msys64/ucrt64/include/c++/16.2.0/tr1/special_function_util.h \
  C:/msys64/ucrt64/include/c++/16.2.0/tr1/bessel_function.tcc \
@@ -88,20 +63,57 @@ CMakeFiles/HairSimVisualizer.dir/src/pelo.cpp.obj: \
  C:/msys64/ucrt64/include/c++/16.2.0/tr1/poly_hermite.tcc \
  C:/msys64/ucrt64/include/c++/16.2.0/tr1/poly_laguerre.tcc \
  C:/msys64/ucrt64/include/c++/16.2.0/tr1/riemann_zeta.tcc \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/func_exponential.inl \
- C:/HairSim/build-release/_deps/glm-src/glm/vector_relational.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/setup.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/func_vector_relational.inl \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/_vectorize.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/common.hpp \
+ C:/msys64/ucrt64/include/c++/16.2.0/vector \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/allocator.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/x86_64-w64-mingw32/bits/c++allocator.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/new_allocator.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/new \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/exception.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/new_except.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/new_throw.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/memoryfwd.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/stl_construct.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/stl_uninitialized.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/ext/alloc_traits.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/alloc_traits.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/stl_vector.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/stl_bvector.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/functional_hash.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/hash_bytes.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/erase_if.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/vector.tcc \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/memory_resource.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/cstddef \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stddef.h \
+ C:/msys64/ucrt64/include/stddef.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/uses_allocator.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/uses_allocator_args.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/tuple \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/invoke.h \
+ C:/HairSim/external/glad/include/glad/glad.h \
+ C:/HairSim/external/glad/include/KHR/khrplatform.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stdint.h \
+ C:/msys64/ucrt64/include/stdint.h \
+ C:/HairSim/build-release/_deps/glfw-src/include/GLFW/glfw3.h \
+ C:/HairSim/build-release/_deps/glm-src/glm/glm.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/detail/_fixes.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/func_common.inl \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/compute_common.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/trigonometric.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/detail/func_trigonometric.inl \
- C:/HairSim/build-release/_deps/glm-src/glm/matrix.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/setup.hpp \
+ C:/msys64/ucrt64/include/c++/16.2.0/cassert \
+ C:/msys64/ucrt64/include/assert.h \
+ C:/HairSim/build-release/_deps/glm-src/glm/simd/platform.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/cstdint \
+ C:/msys64/ucrt64/include/c++/16.2.0/climits \
+ C:/msys64/ucrt64/include/c++/16.2.0/cfloat \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/float.h \
+ C:/msys64/ucrt64/include/float.h \
+ C:/HairSim/build-release/_deps/glm-src/glm/fwd.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/qualifier.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/setup.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/vec2.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/vector_bool2.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/type_vec2.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/type_vec2.inl \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/compute_vector_relational.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/vector_bool2_precision.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/vector_float2.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/vector_float2_precision.hpp \
@@ -110,11 +122,14 @@ CMakeFiles/HairSimVisualizer.dir/src/pelo.cpp.obj: \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/vector_int2.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/vector_int2_sized.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/scalar_int_sized.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/setup.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/vector_uint2.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/vector_uint2_sized.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/scalar_uint_sized.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/vec3.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/vector_bool3.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/type_vec3.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/type_vec3.inl \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/vector_bool3_precision.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/vector_float3.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/vector_float3_precision.hpp \
@@ -126,6 +141,8 @@ CMakeFiles/HairSimVisualizer.dir/src/pelo.cpp.obj: \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/vector_uint3_sized.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/vec4.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/vector_bool4.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/type_vec4.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/type_vec4.inl \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/vector_bool4_precision.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/vector_float4.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/vector_float4_precision.hpp \
@@ -139,9 +156,7 @@ CMakeFiles/HairSimVisualizer.dir/src/pelo.cpp.obj: \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/matrix_double2x2.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/detail/type_mat2x2.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/detail/type_mat2x2.inl \
- C:/HairSim/build-release/_deps/glm-src/glm/ext/matrix_double2x2_precision.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/ext/matrix_float2x2.hpp \
- C:/HairSim/build-release/_deps/glm-src/glm/ext/matrix_float2x2_precision.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/matrix.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/mat2x3.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/matrix_double2x3.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/detail/type_mat2x3.hpp \
@@ -199,44 +214,23 @@ CMakeFiles/HairSimVisualizer.dir/src/pelo.cpp.obj: \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/matrix_float4x4.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/matrix_float4x4_precision.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/detail/func_matrix.inl \
- C:/HairSim/build-release/_deps/glm-src/glm/ext/matrix_transform.inl \
- C:/msys64/ucrt64/include/c++/16.2.0/array \
- C:/msys64/ucrt64/include/c++/16.2.0/compare \
- C:/msys64/ucrt64/include/c++/16.2.0/initializer_list \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/range_access.h \
- C:/msys64/ucrt64/include/c++/16.2.0/vector \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/allocator.h \
- C:/msys64/ucrt64/include/c++/16.2.0/x86_64-w64-mingw32/bits/c++allocator.h \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/new_allocator.h \
- C:/msys64/ucrt64/include/c++/16.2.0/new \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/exception.h \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/new_except.h \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/new_throw.h \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/memoryfwd.h \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/stl_construct.h \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/stl_uninitialized.h \
- C:/msys64/ucrt64/include/c++/16.2.0/ext/alloc_traits.h \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/alloc_traits.h \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/stl_vector.h \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/stl_bvector.h \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/functional_hash.h \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/hash_bytes.h \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/erase_if.h \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/vector.tcc \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/memory_resource.h \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/uses_allocator.h \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/uses_allocator_args.h \
- C:/msys64/ucrt64/include/c++/16.2.0/tuple \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/invoke.h \
- C:/HairSim/external/glad/include/glad/glad.h \
- C:/HairSim/external/glad/include/KHR/khrplatform.h \
- C:/HairSim/build-release/_deps/glfw-src/include/GLFW/glfw3.h \
- C:/HairSim/build-release/_deps/glm-src/glm/glm.hpp \
- C:/msys64/ucrt64/include/c++/16.2.0/climits \
- C:/msys64/ucrt64/include/c++/16.2.0/cfloat \
- C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/float.h \
- C:/msys64/ucrt64/include/float.h \
- C:/HairSim/build-release/_deps/glm-src/glm/fwd.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/geometric.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/func_geometric.inl \
+ C:/HairSim/build-release/_deps/glm-src/glm/exponential.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/type_vec1.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/type_vec1.inl \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/func_exponential.inl \
+ C:/HairSim/build-release/_deps/glm-src/glm/vector_relational.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/func_vector_relational.inl \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/_vectorize.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/common.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/func_common.inl \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/compute_common.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/ext/matrix_double2x2_precision.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/ext/matrix_float2x2.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/ext/matrix_float2x2_precision.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/trigonometric.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/detail/func_trigonometric.inl \
  C:/HairSim/build-release/_deps/glm-src/glm/packing.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/detail/func_packing.inl \
  C:/HairSim/build-release/_deps/glm-src/glm/detail/type_half.hpp \
@@ -245,9 +239,15 @@ CMakeFiles/HairSimVisualizer.dir/src/pelo.cpp.obj: \
  C:/HairSim/build-release/_deps/glm-src/glm/detail/func_integer.inl \
  C:/HairSim/build-release/_deps/glm-src/glm/gtc/matrix_transform.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/matrix_projection.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/gtc/constants.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/ext/scalar_constants.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/ext/scalar_constants.inl \
+ C:/HairSim/build-release/_deps/glm-src/glm/gtc/constants.inl \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/matrix_projection.inl \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/matrix_clip_space.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/ext/matrix_clip_space.inl \
+ C:/HairSim/build-release/_deps/glm-src/glm/ext/matrix_transform.hpp \
+ C:/HairSim/build-release/_deps/glm-src/glm/ext/matrix_transform.inl \
  C:/HairSim/build-release/_deps/glm-src/glm/gtc/matrix_transform.inl \
  C:/HairSim/build-release/_deps/glm-src/glm/gtc/type_ptr.hpp \
  C:/HairSim/build-release/_deps/glm-src/glm/gtc/quaternion.hpp \
@@ -299,5 +299,235 @@ CMakeFiles/HairSimVisualizer.dir/src/pelo.cpp.obj: \
  C:/msys64/ucrt64/include/c++/16.2.0/cstdlib \
  C:/msys64/ucrt64/include/c++/16.2.0/pstl/glue_algorithm_defs.h \
  C:/msys64/ucrt64/include/c++/16.2.0/pstl/execution_defs.h \
+ C:/HairSim/build-release/_deps/tracy-src/public/tracy/Tracy.hpp \
+ C:/HairSim/build-release/_deps/tracy-src/public/common/TracyColor.hpp \
+ C:/HairSim/build-release/_deps/tracy-src/public/common/TracySystem.hpp \
+ C:/HairSim/build-release/_deps/tracy-src/public/common/TracyApi.h \
+ C:/HairSim/build-release/_deps/tracy-src/public/client/TracyLock.hpp \
+ C:/msys64/ucrt64/include/c++/16.2.0/atomic \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/atomic_base.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/atomic_lockfree_defines.h \
+ C:/HairSim/build-release/_deps/tracy-src/public/common/TracySystem.hpp \
+ C:/HairSim/build-release/_deps/tracy-src/public/common/TracyAlign.hpp \
+ C:/HairSim/build-release/_deps/tracy-src/public/common/TracyForceInline.hpp \
+ C:/HairSim/build-release/_deps/tracy-src/public/common/TracyAssert.hpp \
+ C:/HairSim/build-release/_deps/tracy-src/public/client/TracyProfiler.hpp \
+ C:/msys64/ucrt64/include/c++/16.2.0/condition_variable \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/chrono.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/ratio \
+ C:/msys64/ucrt64/include/c++/16.2.0/ctime \
+ C:/msys64/ucrt64/include/time.h C:/msys64/ucrt64/include/corecrt_wtime.h \
+ C:/msys64/ucrt64/include/sys/timeb.h C:/msys64/ucrt64/include/_timeval.h \
+ C:/msys64/ucrt64/include/pthread_time.h \
+ C:/msys64/ucrt64/include/pthread_compat.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/parse_numbers.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/x86_64-w64-mingw32/bits/error_constants.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/cerrno \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/std_mutex.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/functexcept.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/x86_64-w64-mingw32/bits/gthr.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/x86_64-w64-mingw32/bits/gthr-default.h \
+ C:/msys64/ucrt64/include/pthread.h C:/msys64/ucrt64/include/sys/types.h \
+ C:/msys64/ucrt64/include/_mingw_off_t.h \
+ C:/msys64/ucrt64/include/process.h \
+ C:/msys64/ucrt64/include/corecrt_startup.h \
+ C:/msys64/ucrt64/include/corecrt_wprocess.h \
+ C:/msys64/ucrt64/include/signal.h \
+ C:/msys64/ucrt64/include/pthread_signal.h \
+ C:/msys64/ucrt64/include/sched.h \
+ C:/msys64/ucrt64/include/pthread_unistd.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/unique_lock.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/shared_ptr.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/iosfwd \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/stringfwd.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/postypes.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/cwchar \
+ C:/msys64/ucrt64/include/wchar.h \
+ C:/msys64/ucrt64/include/corecrt_wconio.h \
+ C:/msys64/ucrt64/include/corecrt_stdio_config.h \
+ C:/msys64/ucrt64/include/corecrt_wctype.h \
+ C:/msys64/ucrt64/include/corecrt_wdirect.h \
+ C:/msys64/ucrt64/include/corecrt_wio.h \
+ C:/msys64/ucrt64/include/corecrt_wstdio.h \
+ C:/msys64/ucrt64/include/sys/stat.h C:/msys64/ucrt64/include/io.h \
+ C:/msys64/ucrt64/include/_mingw_locale.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/shared_ptr_base.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/typeinfo \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/allocated_ptr.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/refwrap.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/unique_ptr.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/ext/aligned_buffer.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/ext/atomicity.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/x86_64-w64-mingw32/bits/atomic_word.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/ext/concurrence.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/exception \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/exception_ptr.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/cxxabi_init_exception.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/nested_exception.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/cxxabi_forced.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stdarg.h \
+ C:/msys64/ucrt64/include/stdarg.h \
+ C:/msys64/ucrt64/include/_mingw_stdarg.h \
+ C:/HairSim/build-release/_deps/tracy-src/public/client/tracy_concurrentqueue.h \
+ C:/HairSim/build-release/_deps/tracy-src/public/common/TracyAlloc.hpp \
+ C:/HairSim/build-release/_deps/tracy-src/public/client/tracy_rpmalloc.hpp \
+ C:/HairSim/build-release/_deps/tracy-src/public/common/TracyApi.h \
+ C:/HairSim/build-release/_deps/tracy-src/public/common/TracyForceInline.hpp \
  C:/msys64/ucrt64/include/c++/16.2.0/utility \
- C:/msys64/ucrt64/include/c++/16.2.0/bits/stl_relops.h
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/stl_relops.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/thread \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/std_thread.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/this_thread_sleep.h \
+ C:/HairSim/build-release/_deps/tracy-src/public/client/tracy_SPSCQueue.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/stdexcept \
+ C:/msys64/ucrt64/include/c++/16.2.0/string \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/char_traits.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/localefwd.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/x86_64-w64-mingw32/bits/c++locale.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/clocale \
+ C:/msys64/ucrt64/include/locale.h C:/msys64/ucrt64/include/stdio.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/cctype \
+ C:/msys64/ucrt64/include/ctype.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/ostream_insert.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/basic_string.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/string_view \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/string_view.tcc \
+ C:/msys64/ucrt64/include/c++/16.2.0/ext/string_conversions.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/cstdio \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/charconv.h \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/basic_string.tcc \
+ C:/msys64/ucrt64/include/c++/16.2.0/bits/stdexcept_except.h \
+ C:/HairSim/build-release/_deps/tracy-src/public/client/TracyCallstack.hpp \
+ C:/HairSim/build-release/_deps/tracy-src/public/client/TracyCallstack.h \
+ C:/HairSim/build-release/_deps/tracy-src/public/common/TracyWinFamily.hpp \
+ C:/msys64/ucrt64/include/winapifamily.h \
+ C:/HairSim/build-release/_deps/tracy-src/public/client/TracyKCore.hpp \
+ C:/HairSim/build-release/_deps/tracy-src/public/client/TracyMangle.hpp \
+ C:/HairSim/build-release/_deps/tracy-src/public/client/TracySysPower.hpp \
+ C:/HairSim/build-release/_deps/tracy-src/public/client/TracySysTime.hpp \
+ C:/HairSim/build-release/_deps/tracy-src/public/client/TracyFastVector.hpp \
+ C:/HairSim/build-release/_deps/tracy-src/public/common/TracyQueue.hpp \
+ C:/HairSim/build-release/_deps/tracy-src/public/common/TracyAssert.hpp \
+ C:/HairSim/build-release/_deps/tracy-src/public/common/TracyTaggedUserlandAddress.hpp \
+ C:/HairSim/build-release/_deps/tracy-src/public/common/TracyFormat.h \
+ C:/HairSim/build-release/_deps/tracy-src/public/common/TracyMutex.hpp \
+ C:/msys64/ucrt64/include/c++/16.2.0/mutex \
+ C:/HairSim/build-release/_deps/tracy-src/public/common/TracyProtocol.hpp \
+ C:/msys64/ucrt64/include/intrin.h \
+ C:/msys64/ucrt64/include/psdk_inc/intrin-impl.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/x86intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/x86gprintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/ia32intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/adxintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/bmiintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/bmi2intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/cetintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/cldemoteintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/clflushoptintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/clwbintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/clzerointrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/cmpccxaddintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/enqcmdintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/fxsrintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/lzcntintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/lwpintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/movdirintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/mwaitintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/mwaitxintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/pconfigintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/popcntintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/pkuintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/prfchiintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/raointintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/rdseedintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/rtmintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/serializeintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/sgxintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/tbmintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/tsxldtrkintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/uintrintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/waitpkgintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/wbnoinvdintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/xsaveintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/xsavecintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/xsaveoptintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/xsavesintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/xtestintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/hresetintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/usermsrintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/immintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/mmintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/xmmintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/emmintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/pmmintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/tmmintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/smmintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/wmmintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avxintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avxvnniintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avxifmaintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avxvnniint8intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avxvnniint16intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx2intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512fintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512cdintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512vlintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512bwintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512dqintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512vlbwintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512vldqintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512ifmaintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512ifmavlintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512vbmiintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512vbmivlintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512vpopcntdqintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512vbmi2intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512vbmi2vlintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512vnniintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512vnnivlintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512vpopcntdqvlintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512bitalgintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512bitalgvlintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512vp2intersectintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512vp2intersectvlintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512fp16intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512fp16vlintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/shaintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/sm3intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/sha512intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/sm4intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/fmaintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/f16cintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/gfniintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/vaesintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/vpclmulqdqintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512bf16vlintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512bf16intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avxneconvertintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/amxtileintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/amxint8intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/amxbf16intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/amxcomplexintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/amxavx512intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/amxtf32intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/amxfp8intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/prfchwintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/keylockerintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/amxfp16intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx10_2mediaintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx10_2convertintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx10_2bf16intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx10_2satcvtintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx10_2minmaxintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx10_2copyintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/movrsintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/amxmovrsintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512bmmintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/avx512bmmvlintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/mm3dnow.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/fma4intrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/ammintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/xopintrin.h \
+ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/cpuid.h \
+ C:/HairSim/build-release/_deps/tracy-src/public/client/TracyProfiler.hpp \
+ C:/HairSim/build-release/_deps/tracy-src/public/client/TracyScoped.hpp

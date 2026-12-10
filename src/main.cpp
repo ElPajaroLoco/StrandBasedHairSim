@@ -1,4 +1,6 @@
 #include "pelo.h"
+#include <tracy/Tracy.hpp>
+#include <tracy/TracyOpenGL.hpp>
 #include <string>
 #include <iostream>
 
@@ -144,7 +146,7 @@ struct HairSystem {
             }
 
             int M = static_cast<int>(mechon.particulas.size());
-            mechon.m = M;
+            //mechon.m = M;
             mechon.b.assign(M, Vec3(0.0f));
             mechon.A.resize(M);
 
@@ -169,15 +171,15 @@ struct HairSystem {
                 float uLen = glm::length(uVec);
                 Vec3 uUnit = (uLen > 1e-6f) ? (uVec / uLen) : Vec3(0.0f, 1.0f, 0.0f);
 
-                mechon.particulas[i].e = eVec;
-                mechon.particulas[i].u = uVec;
-                mechon.particulas[i].uUnitario = uUnit;
+                //mechon.particulas[i].e = eVec;
+                //mechon.particulas[i].u = uVec;
+                //mechon.particulas[i].uUnitario = uUnit;
             }
 
             if (M >= 2) {
-                mechon.particulas[M - 1].e = mechon.particulas[M - 2].e;
-                mechon.particulas[M - 1].u = mechon.particulas[M - 2].u;
-                mechon.particulas[M - 1].uUnitario = mechon.particulas[M - 2].uUnitario;
+                //mechon.particulas[M - 1].e = mechon.particulas[M - 2].e;
+                //mechon.particulas[M - 1].u = mechon.particulas[M - 2].u;
+                //mechon.particulas[M - 1].uUnitario = mechon.particulas[M - 2].uUnitario;
             }
 
             // 3. Conectar muelles de Borde, Flexión y Torsión sin duplicados
@@ -497,6 +499,7 @@ int main() {
         std::cerr << "Error cargando GLAD\n";
         return -1;
     }
+    TracyGpuContext;
 
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_PROGRAM_POINT_SIZE);
@@ -587,6 +590,7 @@ int main() {
     const float fixedDt = 1.0f / 60.0f;
 
     while (!glfwWindowShouldClose(window)) {
+        ZoneScopedN("MainLoop");
         glfwPollEvents();
 
         double now = glfwGetTime();
@@ -595,7 +599,9 @@ int main() {
         dt = glm::clamp(dt, 1e-4f, 0.05f);
 
         processContinuousInput(window, hairSystem, dt, static_cast<float>(now));
-
+        {
+            ZoneScopedN("UploadAndDraw");
+            TracyGpuZone("OpenGL Render");
         if (!gPaused) {
             simAccumulator += dt;
             int subSteps = 0;
@@ -727,6 +733,7 @@ int main() {
             glBindVertexArray(windVAO);
             glDrawArrays(GL_LINES, 0, static_cast<GLsizei>(windVerts.size()));
         }
+        }
 
         glBindVertexArray(0);
 
@@ -750,6 +757,8 @@ int main() {
         }
 
         glfwSwapBuffers(window);
+        TracyGpuCollect;
+        FrameMark;
     }
 
     glDeleteVertexArrays(1, &hairVAO);

@@ -92,18 +92,18 @@ struct t_particula {
     //Velocidad de la particula
     Vec3 V;
     //Distancia a la siguiente particula
-    Vec3 e;
+    //Vec3 e;
     //Perpendicular de e. u = ex(1,0,0) o u = ex(0,1,0)
-    Vec3 u;
+    //Vec3 u;
     //U unitario
-    Vec3 uUnitario;
+    //Vec3 uUnitario;
     //0 si esta pegada al cuero cabelludo, 1/m si la raiz esta pegada a la cabeza, int en otro caso
     float nu;
-    // Indica si la particula es virtual
+    //Indica si la particula es virtual
     bool virt = false;
-
+    //Lambda
     float lambda = 0.0f;
-    // Índices de la partícula real anterior y siguiente en el mismo mechón (-1 si no existe)
+    //Índices de la partícula real anterior y siguiente en el mismo mechón (-1 si no existe)
     int prevReal = -1;
     int sigReal = -1;
 };
@@ -121,7 +121,7 @@ struct t_muelle {
 //Estructura de un mechón (pelo)
 struct t_mechon {
     //num_particulas
-    int m;
+    //int m;
     // Longitud en reposo entre dos partículas reales consecutivas
     float longitudSegmentoReal = 0.015f;
     //Lista de particulas
@@ -136,9 +136,9 @@ struct t_mechon {
 
 
     std::vector<Vec3> getPositions() {
-        std::vector<Vec3> sol(m);
+        std::vector<Vec3> sol(particulas.size());
 
-        for (int i = 0; i < m; ++i) {
+        for (int i = 0; i < particulas.size(); ++i) {
             sol[i] = particulas[i].X;
         }
         return sol;

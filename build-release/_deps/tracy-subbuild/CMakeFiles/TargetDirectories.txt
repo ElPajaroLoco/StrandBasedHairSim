@@ -1,0 +1,3 @@
+C:/HairSim/build-release/_deps/tracy-subbuild/CMakeFiles/tracy-populate.dir
+C:/HairSim/build-release/_deps/tracy-subbuild/CMakeFiles/edit_cache.dir
+C:/HairSim/build-release/_deps/tracy-subbuild/CMakeFiles/rebuild_cache.dir

@@ -2,6 +2,7 @@
 #include "glm/geometric.hpp"
 #include <algorithm>
 #include <vector>
+#include <tracy/Tracy.hpp>
 
 Mat3 transponerDosVectores(const Vec3 &a) {
     Mat3 res;
@@ -62,7 +63,8 @@ void simulacion(std::vector<t_mechon> &mechon,
                 CollisionBuffer &buffer) {
     (void)numMechones;
     (void)particulasPorMechon;
-
+{
+    ZoneScopedN("Simulacion")
     const float r0 = PARTICLE_RADIUS;
     const float h  = KERNEL_H;
 
@@ -80,13 +82,15 @@ void simulacion(std::vector<t_mechon> &mechon,
     // Paso 11: Búsqueda espacial de vecinas
     std::vector<std::vector<int>> neighbors(grid.totalParticles());
     grid.build(mechon);
+{
+    ZoneScopedN("Paso11")
     for (int s = 0; s < static_cast<int>(mechon.size()); ++s) {
         for (int p = 0; p < static_cast<int>(mechon[s].particulas.size()); ++p) {
             int gid = grid.toGlobalIndex(s, p);
             grid.queryNeighbors(mechon, s, p, h, neighbors[gid]);
         }
     }
-
+}
     // Guardar posiciones antes del Paso 12 para actualizar velocidades al terminar el volumen
     std::vector<std::vector<Vec3>> xAntesVol(mechon.size());
     for (size_t s = 0; s < mechon.size(); ++s) {
@@ -110,17 +114,22 @@ void simulacion(std::vector<t_mechon> &mechon,
     // Pasos 14 al 19: Auto-colisiones pelo-pelo + colisiones con cabeza y objetos sólidos
     paso14_19(mechon, grid, colisionadores, buffer, dt);
 }
+}
 
 void paso14_19(std::vector<t_mechon> &mechon,
                GlobalSpatialHash &grid,
                const std::vector<t_colisionador> &colisionadores,
                CollisionBuffer &buffer,
                const float &dt) {
+{
+    ZoneScopedN("Pasos14-19")
     const float r0 = PARTICLE_RADIUS;
     const float h = KERNEL_H;
     const float rCol = 3.0f * h;
     const float muPelo = 0.25f;
     const int numMechones = static_cast<int>(mechon.size());
+    std::vector<std::vector<Vec3>> vPrev(numMechones);
+    std::vector<std::vector<Vec3>> xAntesSol(numMechones);
 
     grid.build(mechon, true);
 
@@ -133,7 +142,8 @@ void paso14_19(std::vector<t_mechon> &mechon,
     }
 
     std::vector<int> vecinos1, vecinos2;
-
+{
+    ZoneScopedN("Paso14B1")
     // Paso 14 (BLOQUE 1): Auto-colisión segmento-segmento pelo-pelo (solo reales)
     for (int sA = 0; sA < numMechones; ++sA) {
         int numPartA = static_cast<int>(mechon[sA].particulas.size());
@@ -263,10 +273,11 @@ void paso14_19(std::vector<t_mechon> &mechon,
             }
         }
     }
-
+}
+{
+    ZoneScopedN("Paso14B2")
     // Paso 14 (BLOQUE 2): Guardar velocidades y posiciones previas
-    std::vector<std::vector<Vec3>> vPrev(numMechones);
-    std::vector<std::vector<Vec3>> xAntesSol(numMechones);
+
     for (int s = 0; s < numMechones; ++s) {
         size_t nPart = mechon[s].particulas.size();
         vPrev[s].resize(nPart);
@@ -276,7 +287,9 @@ void paso14_19(std::vector<t_mechon> &mechon,
             xAntesSol[s][p] = mechon[s].particulas[p].X;
         }
     }
-
+}
+{
+    ZoneScopedN("Pasos15-19")
     // Pasos 15 al 19: Colisiones pelo-sólido (cabeza y esfera móvil) + fricción
     const int iterSolidos = 3;
     for (int iter = 0; iter < iterSolidos; ++iter) {
@@ -349,7 +362,9 @@ void paso14_19(std::vector<t_mechon> &mechon,
             }
         }
     }
-
+}
+{
+    ZoneScopedN("ActualizarVelocidades")
     // Actualizar velocidades y anular componente entrante hacia sólidos
     for (int s = 0; s < numMechones; ++s) {
         auto& parts = mechon[s].particulas;
@@ -374,99 +389,25 @@ void paso14_19(std::vector<t_mechon> &mechon,
         }
     }
 }
-
-void paso13(std::vector<t_mechon> &mechon, const std::vector<std::vector<int>> &neighbors, GlobalSpatialHash &grid) {
-    const float r0 = PARTICLE_RADIUS;
-    const float h  = KERNEL_H;
-    float C  = 0.05f;
-    float vol = r0 * r0 * r0;
-
-    std::vector<std::vector<Vec3>> velocidades(mechon.size());
-    for (size_t i = 0; i < mechon.size(); ++i) {
-        velocidades[i].resize(mechon[i].particulas.size());
-    }
-
-    for (size_t i = 0; i < mechon.size(); ++i) {
-        for (size_t j = 0; j < mechon[i].particulas.size(); ++j) {
-            velocidades[i][j] = mechon[i].particulas[j].V;
-            if (mechon[i].particulas[j].nu == 0.0f) continue;
-
-            int gid = grid.toGlobalIndex(static_cast<int>(i), static_cast<int>(j));
-            Vec3 sum(0.0f);
-
-            for (int nodo : neighbors[gid]) {
-                const auto& ref = grid.toRef(nodo);
-                const t_particula& nodoJ = mechon[ref.strandIdx].particulas[ref.localIdx];
-                Vec3 dist = mechon[i].particulas[j].X - nodoJ.X;
-                float r = glm::length(dist);
-
-                sum += (nodoJ.V - mechon[i].particulas[j].V) * W(r, h);
-            }
-            velocidades[i][j] = mechon[i].particulas[j].V + C * vol * sum;
-        }
-    }
-
-    for (size_t i = 0; i < mechon.size(); ++i) {
-        for (size_t j = 0; j < mechon[i].particulas.size(); ++j) {
-            mechon[i].particulas[j].V = velocidades[i][j];
-        }
-    }
+}
 }
 
-void paso12(std::vector<t_mechon> &mechon, const float &d, GlobalSpatialHash &grid,
-            const std::vector<std::vector<int>> &neighbors, const float &dt) {
-    (void)d;
-    const float r0 = PARTICLE_RADIUS;
-    const float h  = KERNEL_H;
-    float vol   = r0 * r0 * r0;
-    float Kcorr = 1e-5f;
-    int n = 4;
-    float wDq = W(0.2f * h, h);
+void paso13(std::vector<t_mechon> &mechon, const std::vector<std::vector<int>> &neighbors, GlobalSpatialHash &grid) {
+    {
+        ZoneScopedN("Paso13")
+        const float r0 = PARTICLE_RADIUS;
+        const float h  = KERNEL_H;
+        float C  = 0.05f;
+        float vol = r0 * r0 * r0;
 
-    for (int k = 0; k < 5; ++k) {
-        // Fase 1: Calcular lambda
+        std::vector<std::vector<Vec3>> velocidades(mechon.size());
         for (size_t i = 0; i < mechon.size(); ++i) {
-            for (size_t j = 0; j < mechon[i].particulas.size(); ++j) {
-                int gid = grid.toGlobalIndex(static_cast<int>(i), static_cast<int>(j));
-
-                float sumC = W(0.0f, h);
-                Vec3 sumG(0.0f);
-                float sumS = 0.0f;
-
-                for (int nodo : neighbors[gid]) {
-                    const auto& ref = grid.toRef(nodo);
-                    if (ref.strandIdx == static_cast<int>(i) &&
-                                            std::abs(ref.localIdx - static_cast<int>(j)) <= 2) continue;
-                    const t_particula& nodoJ = mechon[ref.strandIdx].particulas[ref.localIdx];
-
-                    Vec3 dist = mechon[i].particulas[j].X - nodoJ.X;
-                    float distLen = glm::length(dist);
-                    sumC += W(distLen, h);
-
-                    Vec3 aux = gradientW(dist, h);
-                    sumG += aux;
-
-                    Vec3 aux2 = -(float)std::pow(r0, 3) * aux;
-                    sumS += glm::dot(aux2, aux2);
-                }
-
-                float Ci = vol * sumC - 1.0f;
-                if (Ci > 0.0f) {
-                    Vec3 Gi = vol * sumG;
-                    float Sgrad = glm::dot(Gi, Gi) + sumS;
-                    float ep = 1000.0f;
-                    mechon[i].particulas[j].lambda = -(Ci / (Sgrad + ep));
-                } else {
-                    mechon[i].particulas[j].lambda = 0.0f;
-                }
-            }
+            velocidades[i].resize(mechon[i].particulas.size());
         }
 
-        // Fase 2: Calcular desplazamientos en búfer temporal
-        std::vector<std::vector<Vec3>> deltaX(mechon.size());
         for (size_t i = 0; i < mechon.size(); ++i) {
-            deltaX[i].assign(mechon[i].particulas.size(), Vec3(0.0f));
             for (size_t j = 0; j < mechon[i].particulas.size(); ++j) {
+                velocidades[i][j] = mechon[i].particulas[j].V;
                 if (mechon[i].particulas[j].nu == 0.0f) continue;
 
                 int gid = grid.toGlobalIndex(static_cast<int>(i), static_cast<int>(j));
@@ -474,29 +415,112 @@ void paso12(std::vector<t_mechon> &mechon, const float &d, GlobalSpatialHash &gr
 
                 for (int nodo : neighbors[gid]) {
                     const auto& ref = grid.toRef(nodo);
-                    if (ref.strandIdx == static_cast<int>(i) &&
-                                            std::abs(ref.localIdx - static_cast<int>(j)) <= 2) continue;
                     const t_particula& nodoJ = mechon[ref.strandIdx].particulas[ref.localIdx];
-
                     Vec3 dist = mechon[i].particulas[j].X - nodoJ.X;
-                    float distLen = glm::length(dist);
-                    float lamI = mechon[i].particulas[j].lambda;
-                    float lamJ = nodoJ.lambda;
-                    if (lamI == 0.0f && lamJ == 0.0f) continue;
-                    float ratio = (wDq > 1e-12f) ? (W(distLen, h) / wDq) : 0.0f;
-                    float Scorr = -Kcorr * std::pow(ratio, n);
-                    sum += (lamI + lamJ + Scorr) * gradientW(dist, h);
+                    float r = glm::length(dist);
+
+                    sum += (nodoJ.V - mechon[i].particulas[j].V) * W(r, h);
                 }
-                deltaX[i][j] = (float)std::pow(r0, 3) * sum;
+                velocidades[i][j] = mechon[i].particulas[j].V + C * vol * sum;
             }
         }
 
-        // Aplicar desplazamientos y restaurar inextensibilidad en cada iteración k
         for (size_t i = 0; i < mechon.size(); ++i) {
             for (size_t j = 0; j < mechon[i].particulas.size(); ++j) {
-                mechon[i].particulas[j].X += deltaX[i][j];
+                mechon[i].particulas[j].V = velocidades[i][j];
             }
-            paso10(mechon[i], dt, false);
+        }
+    }
+}
+
+void paso12(std::vector<t_mechon> &mechon, const float &d, GlobalSpatialHash &grid,
+            const std::vector<std::vector<int>> &neighbors, const float &dt) {
+    (void)d;
+
+    {
+        ZoneScopedN("Paso12")
+        const float r0 = PARTICLE_RADIUS;
+        const float h  = KERNEL_H;
+        float vol   = r0 * r0 * r0;
+        float Kcorr = 1e-5f;
+        int n = 4;
+        float wDq = W(0.2f * h, h);
+
+        for (int k = 0; k < 5; ++k) {
+            // Fase 1: Calcular lambda
+            for (size_t i = 0; i < mechon.size(); ++i) {
+                for (size_t j = 0; j < mechon[i].particulas.size(); ++j) {
+                    int gid = grid.toGlobalIndex(static_cast<int>(i), static_cast<int>(j));
+
+                    float sumC = W(0.0f, h);
+                    Vec3 sumG(0.0f);
+                    float sumS = 0.0f;
+
+                    for (int nodo : neighbors[gid]) {
+                        const auto& ref = grid.toRef(nodo);
+                        if (ref.strandIdx == static_cast<int>(i) &&
+                                                std::abs(ref.localIdx - static_cast<int>(j)) <= 2) continue;
+                        const t_particula& nodoJ = mechon[ref.strandIdx].particulas[ref.localIdx];
+
+                        Vec3 dist = mechon[i].particulas[j].X - nodoJ.X;
+                        float distLen = glm::length(dist);
+                        sumC += W(distLen, h);
+
+                        Vec3 aux = gradientW(dist, h);
+                        sumG += aux;
+
+                        Vec3 aux2 = -(float)std::pow(r0, 3) * aux;
+                        sumS += glm::dot(aux2, aux2);
+                    }
+
+                    float Ci = vol * sumC - 1.0f;
+                    if (Ci > 0.0f) {
+                        Vec3 Gi = vol * sumG;
+                        float Sgrad = glm::dot(Gi, Gi) + sumS;
+                        float ep = 1000.0f;
+                        mechon[i].particulas[j].lambda = -(Ci / (Sgrad + ep));
+                    } else {
+                        mechon[i].particulas[j].lambda = 0.0f;
+                    }
+                }
+            }
+
+            // Fase 2: Calcular desplazamientos en búfer temporal
+            std::vector<std::vector<Vec3>> deltaX(mechon.size());
+            for (size_t i = 0; i < mechon.size(); ++i) {
+                deltaX[i].assign(mechon[i].particulas.size(), Vec3(0.0f));
+                for (size_t j = 0; j < mechon[i].particulas.size(); ++j) {
+                    if (mechon[i].particulas[j].nu == 0.0f) continue;
+
+                    int gid = grid.toGlobalIndex(static_cast<int>(i), static_cast<int>(j));
+                    Vec3 sum(0.0f);
+
+                    for (int nodo : neighbors[gid]) {
+                        const auto& ref = grid.toRef(nodo);
+                        if (ref.strandIdx == static_cast<int>(i) &&
+                                                std::abs(ref.localIdx - static_cast<int>(j)) <= 2) continue;
+                        const t_particula& nodoJ = mechon[ref.strandIdx].particulas[ref.localIdx];
+
+                        Vec3 dist = mechon[i].particulas[j].X - nodoJ.X;
+                        float distLen = glm::length(dist);
+                        float lamI = mechon[i].particulas[j].lambda;
+                        float lamJ = nodoJ.lambda;
+                        if (lamI == 0.0f && lamJ == 0.0f) continue;
+                        float ratio = (wDq > 1e-12f) ? (W(distLen, h) / wDq) : 0.0f;
+                        float Scorr = -Kcorr * std::pow(ratio, n);
+                        sum += (lamI + lamJ + Scorr) * gradientW(dist, h);
+                    }
+                    deltaX[i][j] = (float)std::pow(r0, 3) * sum;
+                }
+            }
+
+            // Aplicar desplazamientos y restaurar inextensibilidad en cada iteración k
+            for (size_t i = 0; i < mechon.size(); ++i) {
+                for (size_t j = 0; j < mechon[i].particulas.size(); ++j) {
+                    mechon[i].particulas[j].X += deltaX[i][j];
+                }
+                paso10(mechon[i], dt, false);
+            }
         }
     }
 }
@@ -559,159 +583,167 @@ float W(const float &r, const float &h) {
 }
 
 void paso10(t_mechon &mechon, const float &dt, const bool &actualizarVel) {
-    std::vector<Vec3> Xanterior(mechon.particulas.size());
-    for (size_t i = 0; i < mechon.particulas.size(); ++i) {
-        Xanterior[i] = mechon.particulas[i].X;
-    }
-
-    for (int iter = 0; iter < 8; ++iter) {
-        // 1. Muelles de borde consecutivos (mantiene unidas las partículas virtuales)
-        for (size_t i = 0; i < mechon.particulas.size() - 1; ++i) {
-            Vec3 r = mechon.particulas[i + 1].X - mechon.particulas[i].X;
-            float d = glm::length(r);
-            if (d <= 1e-6f) continue;
-
-            float lReposo = mechon.muelles[i].longitudReposo;
-            if (std::abs(d - lReposo) / lReposo <= EOFFSET) continue;
-
-            float wSum = mechon.particulas[i].nu + mechon.particulas[i + 1].nu;
-            if (wSum == 0.0f) continue;
-
-            float C = d - lReposo;
-            Vec3 despUni = (-C / wSum) * (r / d);
-
-            mechon.particulas[i].X     -= mechon.particulas[i].nu * despUni;
-            mechon.particulas[i + 1].X += mechon.particulas[i + 1].nu * despUni;
-        }
-
-        // 2. Proyección directa entre partículas reales consecutivas (evita estiramiento/plegado)
+    {
+        ZoneScopedN("Paso10");
+        std::vector<Vec3> Xanterior(mechon.particulas.size());
         for (size_t i = 0; i < mechon.particulas.size(); ++i) {
-            int j = mechon.particulas[i].sigReal;
-            if (j < 0 || j == static_cast<int>(i) + 1) continue;
-
-            Vec3 r = mechon.particulas[j].X - mechon.particulas[i].X;
-            float d = glm::length(r);
-            if (d <= 1e-6f) continue;
-
-            float lReposo = mechon.longitudSegmentoReal;
-            if (std::abs(d - lReposo) / lReposo <= EOFFSET) continue;
-
-            float wSum = mechon.particulas[i].nu + mechon.particulas[j].nu;
-            if (wSum == 0.0f) continue;
-
-            float C = d - lReposo;
-            Vec3 despUni = (-C / wSum) * (r / d);
-
-            mechon.particulas[i].X -= mechon.particulas[i].nu * despUni;
-            mechon.particulas[j].X += mechon.particulas[j].nu * despUni;
+            Xanterior[i] = mechon.particulas[i].X;
         }
-    }
 
-    if (actualizarVel) {
-        for (size_t i = 1; i < mechon.particulas.size(); ++i) {
-            if (mechon.particulas[i].nu > 0.0f) {
-                mechon.particulas[i].V += (mechon.particulas[i].X - Xanterior[i]) / dt;
+        for (int iter = 0; iter < 8; ++iter) {
+            // 1. Muelles de borde consecutivos (mantiene unidas las partículas virtuales)
+            for (size_t i = 0; i < mechon.particulas.size() - 1; ++i) {
+                Vec3 r = mechon.particulas[i + 1].X - mechon.particulas[i].X;
+                float d = glm::length(r);
+                if (d <= 1e-6f) continue;
+
+                float lReposo = mechon.muelles[i].longitudReposo;
+                if (std::abs(d - lReposo) / lReposo <= EOFFSET) continue;
+
+                float wSum = mechon.particulas[i].nu + mechon.particulas[i + 1].nu;
+                if (wSum == 0.0f) continue;
+
+                float C = d - lReposo;
+                Vec3 despUni = (-C / wSum) * (r / d);
+
+                mechon.particulas[i].X     -= mechon.particulas[i].nu * despUni;
+                mechon.particulas[i + 1].X += mechon.particulas[i + 1].nu * despUni;
+            }
+
+            // 2. Proyección directa entre partículas reales consecutivas (evita estiramiento/plegado)
+            for (size_t i = 0; i < mechon.particulas.size(); ++i) {
+                int j = mechon.particulas[i].sigReal;
+                if (j < 0 || j == static_cast<int>(i) + 1) continue;
+
+                Vec3 r = mechon.particulas[j].X - mechon.particulas[i].X;
+                float d = glm::length(r);
+                if (d <= 1e-6f) continue;
+
+                float lReposo = mechon.longitudSegmentoReal;
+                if (std::abs(d - lReposo) / lReposo <= EOFFSET) continue;
+
+                float wSum = mechon.particulas[i].nu + mechon.particulas[j].nu;
+                if (wSum == 0.0f) continue;
+
+                float C = d - lReposo;
+                Vec3 despUni = (-C / wSum) * (r / d);
+
+                mechon.particulas[i].X -= mechon.particulas[i].nu * despUni;
+                mechon.particulas[j].X += mechon.particulas[j].nu * despUni;
+            }
+        }
+
+        if (actualizarVel) {
+            for (size_t i = 1; i < mechon.particulas.size(); ++i) {
+                if (mechon.particulas[i].nu > 0.0f) {
+                    mechon.particulas[i].V += (mechon.particulas[i].X - Xanterior[i]) / dt;
+                }
             }
         }
     }
 }
 
 void strandDynamicsIntegration(const float &dt, t_mechon &mechon, const Vec3 &fuerzaViento) {
-    auto& A = mechon.A;
+    {
+        ZoneScopedN("StrandDynamicsItegration")
+        auto& A = mechon.A;
 
-    A.limpiar();
+        A.limpiar();
 
-    for (size_t i = 0; i < mechon.particulas.size(); ++i) {
-        if (mechon.particulas[i].nu > 0.0f) {
-            A(i, i) = (1.0f + dt * AMORTIGUAMIENTO_AIRE) * matrixIdentidad();
-            Vec3 aExterna = Vec3(0.0f, -9.81f, 0.0f) + fuerzaViento;
-            mechon.b[i] = mechon.particulas[i].V + aExterna * dt;
-        } else {
-            A(i, i) = matrixIdentidad();
-            mechon.b[i] = Vec3(0.0f);
-        }
-    }
-
-    for (int i = 0; i < mechon.muelles.size(); ++i) {
-        int idxI = mechon.muelles[i].idxI;
-        int idxF = mechon.muelles[i].idxF;
-
-        Vec3 r = mechon.particulas[idxF].X - mechon.particulas[idxI].X;
-
-        float d = std::sqrt(r[0]*r[0] + r[1]*r[1] + r[2]*r[2]);
-        if (d < 1e-6f) continue;
-
-        r /= d;
-
-        Vec3 S = mechon.muelles[i].K * (d - mechon.muelles[i].longitudReposo) * r;
-
-        mechon.b[idxI] += dt * mechon.particulas[idxI].nu * S;
-        mechon.b[idxF] -= dt * mechon.particulas[idxF].nu * S;
-
-        Mat3 D = transponerDosVectores(r); //Uso de & para forzar a usar punteros y no copiar la matriz entera
-
-        Mat3 k = dt*dt*mechon.muelles[i].K * D;
-
-        int diff = idxF - idxI;
-        if (std::abs(diff) > 3) {
-            //assert(std::abs(diff) <= 3); en modo debug
-            continue;
-        }
-
-        Mat3 kI = k * mechon.particulas[idxI].nu;
-        A(idxI, idxI) += kI;
-        A(idxI, idxF) -= kI;
-
-        Mat3 kF = k * mechon.particulas[idxF].nu;
-        A(idxF, idxF) += kF;
-        A(idxF, idxI) -= kF;
-    }
-
-    int m = static_cast<int>(mechon.particulas.size());
-    std::vector<Vec3> v(m), x(m);
-
-    //1
-    for (int i = 0; i < m; ++i) {
-        int jMin = std::max(0, i - 3);
-
-        //2
-        for (int j = jMin; j <= i; ++j) {
-            Mat3 Lij = A(i,j);
-            for (int k = jMin; k < j; ++k) {
-                Lij -= A(i, k) * A(k, j);
+        for (size_t i = 0; i < mechon.particulas.size(); ++i) {
+            if (mechon.particulas[i].nu > 0.0f) {
+                A(i, i) = (1.0f + dt * AMORTIGUAMIENTO_AIRE) * matrixIdentidad();
+                Vec3 aExterna = Vec3(0.0f, -9.81f, 0.0f) + fuerzaViento;
+                mechon.b[i] = mechon.particulas[i].V + aExterna * dt;
+            } else {
+                A(i, i) = matrixIdentidad();
+                mechon.b[i] = Vec3(0.0f);
             }
-            A(i, j) = Lij;
         }
 
-        Mat3 invLii = inversaMat3(A(i, i));
+        for (int i = 0; i < mechon.muelles.size(); ++i) {
+            int idxI = mechon.muelles[i].idxI;
+            int idxF = mechon.muelles[i].idxF;
 
-        //3
-        int jMax = std::min(m - 1, i + 3);
-        for (int j = i + 1; j <= jMax; ++j) {
-            Mat3 Uij = A(i, j);
-            int kMin = std::max(0, j - 3);
-            for (int k = kMin; k < i; ++k) {
-                Uij -= A(i, k) * A(k, j);
+            Vec3 r = mechon.particulas[idxF].X - mechon.particulas[idxI].X;
+
+            float d = std::sqrt(r[0]*r[0] + r[1]*r[1] + r[2]*r[2]);
+            if (d < 1e-6f) continue;
+
+            r /= d;
+
+            Vec3 S = mechon.muelles[i].K * (d - mechon.muelles[i].longitudReposo) * r;
+
+            mechon.b[idxI] += dt * mechon.particulas[idxI].nu * S;
+            mechon.b[idxF] -= dt * mechon.particulas[idxF].nu * S;
+
+            Mat3 D = transponerDosVectores(r); //Uso de & para forzar a usar punteros y no copiar la matriz entera
+
+            Mat3 k = dt*dt*mechon.muelles[i].K * D;
+
+            int diff = idxF - idxI;
+            if (std::abs(diff) > 3) {
+                //assert(std::abs(diff) <= 3); en modo debug
+                continue;
             }
-            A(i, j) = invLii * Uij;
+
+            Mat3 kI = k * mechon.particulas[idxI].nu;
+            A(idxI, idxI) += kI;
+            A(idxI, idxF) -= kI;
+
+            Mat3 kF = k * mechon.particulas[idxF].nu;
+            A(idxF, idxF) += kF;
+            A(idxF, idxI) -= kF;
         }
 
-        Vec3 vp = mechon.b[i];
-        for (int j = jMin; j < i; ++j) {
-            vp -= A(i, j) * v[j];
-        }
-        v[i] = invLii * vp;
-    }
+        int m = static_cast<int>(mechon.particulas.size());
+        std::vector<Vec3> v(m), x(m);
+        {
+            ZoneScopedN("LU")
+            //1
+            for (int i = 0; i < m; ++i) {
+                int jMin = std::max(0, i - 3);
 
-    //C
-    for (int i = m - 1; i >= 0; --i) {
-        Vec3 vi = v[i];
-        int jMax = std::min(m - 1, i + 3);
-        for (int j = i + 1; j <= jMax; ++j) {
-            vi -= A(i, j) * v[j];
+                //2
+                for (int j = jMin; j <= i; ++j) {
+                    Mat3 Lij = A(i,j);
+                    for (int k = jMin; k < j; ++k) {
+                        Lij -= A(i, k) * A(k, j);
+                    }
+                    A(i, j) = Lij;
+                }
+
+                Mat3 invLii = inversaMat3(A(i, i));
+
+                //3
+                int jMax = std::min(m - 1, i + 3);
+                for (int j = i + 1; j <= jMax; ++j) {
+                    Mat3 Uij = A(i, j);
+                    int kMin = std::max(0, j - 3);
+                    for (int k = kMin; k < i; ++k) {
+                        Uij -= A(i, k) * A(k, j);
+                    }
+                    A(i, j) = invLii * Uij;
+                }
+
+                Vec3 vp = mechon.b[i];
+                for (int j = jMin; j < i; ++j) {
+                    vp -= A(i, j) * v[j];
+                }
+                v[i] = invLii * vp;
+            }
+
+            //C
+            for (int i = m - 1; i >= 0; --i) {
+                Vec3 vi = v[i];
+                int jMax = std::min(m - 1, i + 3);
+                for (int j = i + 1; j <= jMax; ++j) {
+                    vi -= A(i, j) * v[j];
+                }
+                mechon.particulas[i].V = vi;
+                mechon.particulas[i].X += dt * vi;
+            }
         }
-        mechon.particulas[i].V = vi;
-        mechon.particulas[i].X += dt * vi;
     }
 }
 
@@ -737,6 +769,8 @@ void GlobalSpatialHash::init(const std::vector<t_mechon>& mechones, float cellSi
 }
 
 void GlobalSpatialHash::build(const std::vector<t_mechon>& mechones, bool ignorarVirtuales) {
+{
+    ZoneScopedN("BuildGSH")
     std::fill(head_.begin(), head_.end(), -1);
 
     int gid = 0;
@@ -754,6 +788,7 @@ void GlobalSpatialHash::build(const std::vector<t_mechon>& mechones, bool ignora
         }
     }
 }
+}
 
 void GlobalSpatialHash::queryNeighbors(const std::vector<t_mechon>& mechones,
                                        int mechonIdx,
@@ -761,6 +796,8 @@ void GlobalSpatialHash::queryNeighbors(const std::vector<t_mechon>& mechones,
                                        float radius,
                                        std::vector<int>& outGlobalNeighbors,
                                        bool ignorarVirtuales) const {
+{
+    ZoneScopedN("QueryNeighbors")
     outGlobalNeighbors.clear();
 
     const t_particula& self = mechones[mechonIdx].particulas[localIdx];
@@ -801,4 +838,5 @@ void GlobalSpatialHash::queryNeighbors(const std::vector<t_mechon>& mechones,
             }
         }
     }
+}
 }
